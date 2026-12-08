@@ -70,6 +70,25 @@ public static class AccountRows
         return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
+    /// <summary>Inserts a row directly, bypassing the domain (used to plant rows the API would never create).</summary>
+    public static async Task InsertAsync(
+        string connectionString,
+        Guid id,
+        string ownerName,
+        string ownerDocument,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            "INSERT INTO accounts (id, owner_name, owner_document, balance, created_at, updated_at) VALUES (@id, @name, @document, 0, now(), now())",
+            connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("name", ownerName);
+        command.Parameters.AddWithValue("document", ownerDocument);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     private static async Task<T> ScalarAsync<T>(string connectionString, string sql, string value, CancellationToken cancellationToken)
     {
         await using var connection = new NpgsqlConnection(connectionString);

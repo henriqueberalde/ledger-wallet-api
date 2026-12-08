@@ -39,4 +39,30 @@ public class InternalErrorTests
             Assert.DoesNotContain(fragment, raw, StringComparison.Ordinal);
         }
     }
+
+    [Fact]
+    [Trait("Requirement", "FR-013")]
+    [Trait("Requirement", "FR-010")]
+    public async Task Get_returns_500_internal_error_without_internals_when_the_database_is_unreachable()
+    {
+        await using var factory = WalletApiFactory.WithConnectionString(UnreachableDatabase.ConnectionString);
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(
+            $"{AccountsContract.AccountsPath}/{Guid.CreateVersion7()}", TestContext.Current.CancellationToken);
+
+        var raw = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(AccountsContract.ProblemJsonMediaType, response.Content.Headers.ContentType?.MediaType);
+        using var document = JsonDocument.Parse(raw);
+        var problem = document.RootElement;
+        Assert.Equal(AccountsContract.InternalError, problem.GetProperty("code").GetString());
+        Assert.Equal(500, problem.GetProperty("status").GetInt32());
+        Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()));
+        Assert.False(problem.TryGetProperty("detail", out _));
+        foreach (var fragment in ForbiddenBodyFragments)
+        {
+            Assert.DoesNotContain(fragment, raw, StringComparison.Ordinal);
+        }
+    }
 }

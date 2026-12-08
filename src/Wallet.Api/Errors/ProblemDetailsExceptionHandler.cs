@@ -32,6 +32,7 @@ public sealed class ProblemDetailsExceptionHandler(
         var problem = exception switch
         {
             DomainValidationException validation => FromDomain(validation),
+            AccountNotFoundException => WalletProblemDetails.AccountNotFound(),
             AccountAlreadyExistsException => WalletProblemDetails.AccountAlreadyExists(),
             BadHttpRequestException { StatusCode: StatusCodes.Status415UnsupportedMediaType } =>
                 WalletProblemDetails.UnsupportedMediaType(),

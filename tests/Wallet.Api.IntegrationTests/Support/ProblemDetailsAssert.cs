@@ -14,6 +14,14 @@ public static class ProblemDetailsAssert
         [AccountsContract.InternalError] = "An unexpected error occurred.",
     };
 
+    /// <summary>Fixed detail per code (contracts/error-responses.md). Codes absent here must carry no detail.</summary>
+    private static readonly Dictionary<string, string> Details = new()
+    {
+        [AccountsContract.AccountNotFound] = "No account exists with the given identifier.",
+        [AccountsContract.AccountAlreadyExists] = "An account already exists for this owner document.",
+        [AccountsContract.UnsupportedMediaType] = "The request body must be sent as application/json.",
+    };
+
     private static readonly Dictionary<HttpStatusCode, string> Types = new()
     {
         [HttpStatusCode.BadRequest] = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
@@ -48,6 +56,15 @@ public static class ProblemDetailsAssert
         Assert.False(string.IsNullOrWhiteSpace(body.GetProperty("traceId").GetString()));
         Assert.Equal(Titles[expectedCode], body.GetProperty("title").GetString());
         Assert.Equal(Types[expectedStatus], body.GetProperty("type").GetString());
+
+        if (Details.TryGetValue(expectedCode, out var expectedDetail))
+        {
+            Assert.Equal(expectedDetail, body.GetProperty("detail").GetString());
+        }
+        else
+        {
+            Assert.False(body.TryGetProperty("detail", out _));
+        }
 
         if (errorKeys is not null)
         {

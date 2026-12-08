@@ -318,6 +318,11 @@ to 415, and D3 changed to OpenAPI and Scalar in this feature.
 - **Alternatives considered**: `{id:guid}` (a non-GUID would hit the unmatched-route 404 with an
   empty body and no `code`).
 
+- **Non-canonical GUID forms (decided by the main session after the Group 5 review)**: the endpoint uses
+  `Guid.TryParse`, so the same account is also reachable as uppercase, `N` (32 hex), braced or parenthesised
+  forms. That is accepted: they denote the same identifier, responses always return the canonical lowercase
+  `D` form, and `Location` uses it. Rejecting them (`TryParseExact("D")`) adds a rule with no client benefit.
+
 ## R13. No CPF in logs (FR-016)
 
 - **Decision**: `CreateAccountHandler` logs `Account {AccountId} created` at Information, with no

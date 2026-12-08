@@ -10,6 +10,7 @@ public static class ApplicationServiceCollectionExtensions
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<CreateAccountHandler>();
+        services.AddScoped<GetAccountHandler>();
         return services;
     }
 }

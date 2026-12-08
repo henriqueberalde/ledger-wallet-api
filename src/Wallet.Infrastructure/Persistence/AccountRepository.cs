@@ -21,6 +21,9 @@ public sealed class AccountRepository(WalletDbContext context) : IAccountReposit
         }
     }
 
+    public Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        context.Accounts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
+
     private static bool IsOwnerDocumentViolation(DbUpdateException exception) =>
         exception.InnerException is PostgresException
         {

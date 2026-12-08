@@ -316,7 +316,7 @@ non-GUID id gets 404 `ACCOUNT_NOT_FOUND`.
 
 ### Tests for User Story 3 (test-writer)
 
-- [ ] T030 [US3] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/GetAccountTests.cs`:
+- [X] T030 [US3] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/GetAccountTests.cs`:
   - (a) US3-AS1 / FR-010 / SC-001 / FR-021: create with a fresh CPF, then GET by the returned id **and** by following `Location` → 200 each time, with a JSON body equal to the 201 body (compare the raw JSON text, so `balance` `0.0000` and `createdAt` match exactly).
   - (b) US3-AS2 / FR-011: GET a fresh `Guid.CreateVersion7()` → 404 `ACCOUNT_NOT_FOUND` via `ProblemDetailsAssert`.
   - (c) US3-AS3: GET `/api/v1/accounts/abc` → 404 `ACCOUNT_NOT_FOUND`.
@@ -329,14 +329,14 @@ non-GUID id gets 404 `ACCOUNT_NOT_FOUND`.
 
 ### Implementation for User Story 3 (implementer)
 
-- [ ] T031 [US3] [IMPL] (implementer) Domain and application:
+- [X] T031 [US3] [IMPL] (implementer) Domain and application:
   - Create `src/Wallet.Domain/Accounts/AccountNotFoundException.cs` (`Guid AccountId`).
   - Add `FindByIdAsync` to `src/Wallet.Application/Accounts/IAccountRepository.cs`.
   - Create `src/Wallet.Application/Accounts/GetAccountHandler.cs` (throws `AccountNotFoundException` when the account is absent; returns `AccountDetails.From`).
   - Register it in `src/Wallet.Application/ApplicationServiceCollectionExtensions.cs`.
 
   Depends on T030 being red. Serves FR-010 and FR-011.
-- [ ] T032 [US3] [IMPL] (implementer) Infrastructure and API:
+- [X] T032 [US3] [IMPL] (implementer) Infrastructure and API:
   - `src/Wallet.Infrastructure/Persistence/AccountRepository.cs`: `FindByIdAsync`, an `AsNoTracking` primary-key lookup.
   - `src/Wallet.Api/Accounts/AccountEndpoints.cs`: GET `"/{id}"` with a **string** parameter (no `:guid` constraint). If `Guid.TryParse` fails, return `WalletProblemDetails.AccountNotFound()`; otherwise call the handler and return `AccountResponse.From`.
   - `src/Wallet.Api/Errors/ProblemDetailsExceptionHandler.cs`: map `AccountNotFoundException` → 404.
@@ -432,6 +432,7 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
 
   Files: `src/**/*.cs`, excluding `Migrations/`. Depends on T039 and T040.
 - [ ] T042 [P] [TEST] (test-writer) Refactor duplicated code under `tests/`. Candidates:
+  - (from the Group 5 review) the `PostAsync` helper repeated in GetAccountTests, AccountLoggingTests and other files; the "500 without internals" assertion block repeated in InternalErrorTests (POST and GET cases).
   - repeated POST/GET helpers and factory/client creation in `tests/Wallet.Api.IntegrationTests/Accounts/*.cs`, `Errors/*.cs` and `OpenApi/*.cs`;
   - repeated "nothing written" assertions;
   - repeated forbidden-fragment checks shared with `Health/ReadinessTests.cs`;
