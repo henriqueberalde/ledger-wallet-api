@@ -280,14 +280,14 @@ the existing account is not revealed.
 
 ### Tests for User Story 2 (test-writer)
 
-- [ ] T027 [P] [US2] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/DuplicateAccountTests.cs`:
+- [X] T027 [P] [US2] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/DuplicateAccountTests.cs`:
   - (a) US2-AS1 / FR-007 / SC-004: create with a fresh CPF and name A (201), then the same CPF with name B → 409 `ACCOUNT_ALREADY_EXISTS` via `ProblemDetailsAssert`. `CountByOwnerDocumentAsync(cpf) == 1`, and the stored row still has name A and balance 0.0000.
   - (b) US2-AS3 / FR-017: the 409 body does not contain the first account's id or name A.
 
   Also extend `tests/Wallet.Api.IntegrationTests/Accounts/AccountLoggingTests.cs` with case (c) FR-016: a 409 leaves no captured entry containing the CPF.
 
   Expected **red** (500 today: the unique violation is not mapped). Depends on T026.
-- [ ] T028 [P] [US2] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Support/AccountInvariants.cs` (`AssertHoldAsync`, global: `DuplicateOwnerDocumentsAsync` is empty and `NegativeBalanceCountAsync == 0`) and `tests/Wallet.Api.IntegrationTests/Accounts/ConcurrentCreateAccountTests.cs`:
+- [X] T028 [P] [US2] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Support/AccountInvariants.cs` (`AssertHoldAsync`, global: `DuplicateOwnerDocumentsAsync` is empty and `NegativeBalanceCountAsync == 0`) and `tests/Wallet.Api.IntegrationTests/Accounts/ConcurrentCreateAccountTests.cs`:
   - (a) US2-AS2 / FR-008 / SC-002 / Edge-Case-ConcurrentDuplicate: for each of 5 fresh CPFs, start 10 POSTs (distinct fresh names, same CPF) released together by one `TaskCompletionSource` gate, then `Task.WhenAll`. Exactly 1 × 201, 9 × 409 with `ACCOUNT_ALREADY_EXISTS`, and no other status (no 500). `CountByOwnerDocumentAsync == 1`.
   - (b) 10 parallel creates with 10 distinct fresh CPFs → 10 × 201 (no false conflicts).
   - After each: `AccountInvariants.AssertHoldAsync`, plus balance 0.0000 for the accounts this test created (SC-005).
@@ -296,7 +296,7 @@ the existing account is not revealed.
 
 ### Implementation for User Story 2 (implementer)
 
-- [ ] T029 [US2] [IMPL] (implementer) Map the unique violation:
+- [X] T029 [US2] [IMPL] (implementer) Map the unique violation:
   - Create `src/Wallet.Domain/Accounts/AccountAlreadyExistsException.cs` (the message has no CPF, id or name; it keeps the inner exception).
   - In `src/Wallet.Infrastructure/Persistence/AccountRepository.cs`, catch `DbUpdateException` whose inner exception is a `PostgresException` with `SqlState == PostgresErrorCodes.UniqueViolation` **and** `ConstraintName == AccountConfiguration.OwnerDocumentUniqueIndexName`, and throw `AccountAlreadyExistsException`; anything else propagates. **No pre-check query.**
   - In `src/Wallet.Api/Errors/ProblemDetailsExceptionHandler.cs`, map `AccountAlreadyExistsException` → `WalletProblemDetails.AccountAlreadyExists()` (409), without logging an error.

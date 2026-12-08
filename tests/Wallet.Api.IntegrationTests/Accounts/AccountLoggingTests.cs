@@ -43,6 +43,31 @@ public class AccountLoggingTests(PostgreSqlContainerFixture database)
         Assert.DoesNotContain(logs.Entries, e => e.ContainsText(cpf));
     }
 
+    [Fact]
+    [Trait("Requirement", "FR-016")]
+    public async Task Conflicting_create_never_logs_the_cpf()
+    {
+        var cpf = TestCpf.Next();
+        var logs = new CapturingLoggerProvider();
+        await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString).WithLoggerProvider(logs);
+        using var client = factory.CreateClient();
+
+        using var first = await PostAsync(client, TestOwnerName.Next(), cpf);
+        using var second = await PostAsync(client, TestOwnerName.Next(), cpf);
+
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        await ProblemDetailsAssert.AssertAsync(second, HttpStatusCode.Conflict, AccountsContract.AccountAlreadyExists);
+        Assert.DoesNotContain(logs.Entries, e => e.ContainsText(cpf));
+        Assert.Contains(logs.Entries, e =>
+            e.Level == LogLevel.Error
+            && e.Category.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal)
+            && (e.ExceptionText?.Contains("ux_accounts_owner_document", StringComparison.Ordinal) ?? false));
+        Assert.DoesNotContain(logs.Entries, e =>
+            e.Level >= LogLevel.Error
+            && (e.Category == "Wallet.Api.Errors.ProblemDetailsExceptionHandler"
+                || e.Category == "Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware"));
+    }
+
     private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string ownerName, string ownerDocument)
     {
         var payload = JsonSerializer.Serialize(new { ownerName, ownerDocument });

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Wallet.Domain.Accounts;
 using Wallet.Domain.Common;
 
 namespace Wallet.Api.Errors;
@@ -31,6 +32,7 @@ public sealed class ProblemDetailsExceptionHandler(
         var problem = exception switch
         {
             DomainValidationException validation => FromDomain(validation),
+            AccountAlreadyExistsException => WalletProblemDetails.AccountAlreadyExists(),
             BadHttpRequestException { StatusCode: StatusCodes.Status415UnsupportedMediaType } =>
                 WalletProblemDetails.UnsupportedMediaType(),
             BadHttpRequestException badRequest => FromBadRequest(badRequest),
