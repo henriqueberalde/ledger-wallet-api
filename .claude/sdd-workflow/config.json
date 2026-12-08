@@ -22,10 +22,22 @@
   },
   "shellProtected": {
     "test-writer": [
-      "src/"
+      "src/",
+      "specs/",
+      "Wallet.sln",
+      "Directory.Build.props",
+      "Directory.Packages.props",
+      "\\.claude/",
+      "\\.github/",
+      "\\.specify/",
+      "\\.gitignore"
     ],
     "implementer": [
-      "tests/"
+      "tests/",
+      "\\.claude/",
+      "\\.github/",
+      "\\.specify/",
+      "\\.gitignore"
     ]
   },
   "readonlyCommands": [
