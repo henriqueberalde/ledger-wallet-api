@@ -84,7 +84,7 @@ unreachable one.
 
 ### Tests for User Story 1 (test-writer)
 
-- [ ] T012 [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Health/LivenessTests.cs`:
+- [X] T012 [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Health/LivenessTests.cs`:
   - (a) With the shared container's connection string, `GET /health/live` → 200, `text/plain`, body `Healthy` (US1 AS1, FR-001).
   - (b) With `UnreachableDatabase.ConnectionString`, `GET /health/live` → 200 `Healthy` (US1 AS2, SC-002, and the edge case "database unreachable when the service starts").
   - (c) `GET /health/other` → 404 (edge case). This is a guard, green on first run.
@@ -93,7 +93,7 @@ unreachable one.
 
 ### Implementation for User Story 1 (implementer)
 
-- [ ] T013 [US1] [IMPL] (implementer) Create `src/Wallet.Api/Health/HealthCheckEndpoints.cs`: `public static class HealthCheckEndpoints` with constants `LivenessPath = "/health/live"` and `ReadinessPath = "/health/ready"`, and `MapHealthCheckEndpoints(this IEndpointRouteBuilder)`. For now it maps only `/health/live`, with a predicate that **excludes every check** and the default plain-text writer. In `src/Wallet.Api/Program.cs`, register `AddHealthChecks()` and call `MapHealthCheckEndpoints()`. Routes stay at the root, outside `/api/v1` (plan Complexity Tracking #2). Makes T012 green. Depends on T012. Serves FR-001, FR-003 and Principle VI (no magic strings).
+- [X] T013 [US1] [IMPL] (implementer) Create `src/Wallet.Api/Health/HealthCheckEndpoints.cs`: `public static class HealthCheckEndpoints` with constants `LivenessPath = "/health/live"` and `ReadinessPath = "/health/ready"`, and `MapHealthCheckEndpoints(this IEndpointRouteBuilder)`. For now it maps only `/health/live`, with a predicate that **excludes every check** and the default plain-text writer. In `src/Wallet.Api/Program.cs`, register `AddHealthChecks()` and call `MapHealthCheckEndpoints()`. Routes stay at the root, outside `/api/v1` (plan Complexity Tracking #2). Makes T012 green. Depends on T012. Serves FR-001, FR-003 and Principle VI (no magic strings).
 
 **Checkpoint**: US1 is fully functional and its tests pass.
 
