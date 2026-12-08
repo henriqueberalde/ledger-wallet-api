@@ -421,8 +421,8 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
 
 **Closing task 1 of 2: remove unused code (one commit; Principle VII; no behaviour change; build and tests green before and after)**
 
-- [ ] T039 [P] [IMPL] (implementer) Remove unused or unreachable code under `src/` and in `Directory.Packages.props`: unreferenced members, unused parameters, and any `PackageVersion` that no project references. IDE0005 already enforces `using` directives. Files: `src/**/*.cs` (**excluding** `src/Wallet.Infrastructure/Persistence/Migrations/`, which is immutable), `src/**/*.csproj`, `Directory.Packages.props`. Depends on T038.
-- [ ] T040 [P] [TEST] (test-writer) Remove unused or unreachable code under `tests/`: unused helpers in `Support/`, unused `WalletApiFactory` modes, and unused `AccountRows`/`AccountsContract`/`OpenApiDocumentReader` members. Files: `tests/**/*.cs`, `tests/**/*.csproj`. Depends on T038.
+- [X] T039 [P] [IMPL] (implementer) Remove unused or unreachable code under `src/` and in `Directory.Packages.props`: unreferenced members, unused parameters, and any `PackageVersion` that no project references. IDE0005 already enforces `using` directives. Files: `src/**/*.cs` (**excluding** `src/Wallet.Infrastructure/Persistence/Migrations/`, which is immutable), `src/**/*.csproj`, `Directory.Packages.props`. Depends on T038.
+- [X] T040 [P] [TEST] (test-writer) Remove unused or unreachable code under `tests/`: unused helpers in `Support/`, unused `WalletApiFactory` modes, and unused `AccountRows`/`AccountsContract`/`OpenApiDocumentReader` members. Files: `tests/**/*.cs`, `tests/**/*.csproj`. Depends on T038.
 
 **Closing task 2 of 2: refactor duplication (separate commit; Principle VII; no behaviour change; build and tests green before and after)**
 
