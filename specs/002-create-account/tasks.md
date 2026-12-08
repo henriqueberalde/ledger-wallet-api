@@ -76,7 +76,7 @@ provide the `dotnet-ef` tool for the migration (research R4).
 
 ### Tests (test-writer)
 
-- [ ] T006 [P] [TEST] (test-writer) Create `tests/Wallet.Domain.Tests/Accounts/CpfTests.cs` (trait `BR-06`, `SC-003`, `FR-005`). Cases:
+- [X] T006 [P] [TEST] (test-writer) Create `tests/Wallet.Domain.Tests/Accounts/CpfTests.cs` (trait `BR-06`, `SC-003`, `FR-005`). Cases:
   - **Accepted**: `52998224725`, `11144477735`, `00000000191` (leading zeros kept). `Value` equals the input exactly.
   - **Rejected, with failure message `Owner document must be a valid CPF of exactly 11 digits.`**:
     - wrong first check digit `52998224715`; wrong second check digit `52998224724`;
@@ -91,7 +91,7 @@ provide the `dotnet-ef` tool for the migration (research R4).
   - `Parse` returns the value for a valid CPF and throws `DomainValidationException` with one failure whose `Field` is `OwnerDocument` for an invalid one.
 
   Expected **red** (types missing; the test project does not compile).
-- [ ] T007 [P] [TEST] (test-writer) Create `tests/Wallet.Domain.Tests/Accounts/OwnerNameTests.cs` (trait `BR-06`, `FR-004`, `FR-018`, `Edge-Case-NameBoundaries`, `Edge-Case-NameNonAscii`, `Edge-Case-NameControlCharacters`). Rule quoted from data-model.md: "after trimming, length in **Unicode code points** is 1–200; the trimmed value contains no Unicode control character (category `Cc`)". Cases:
+- [X] T007 [P] [TEST] (test-writer) Create `tests/Wallet.Domain.Tests/Accounts/OwnerNameTests.cs` (trait `BR-06`, `FR-004`, `FR-018`, `Edge-Case-NameBoundaries`, `Edge-Case-NameNonAscii`, `Edge-Case-NameControlCharacters`). Rule quoted from data-model.md: "after trimming, length in **Unicode code points** is 1–200; the trimmed value contains no Unicode control character (category `Cc`)". Cases:
   - **Accepted**: 1 and 200 code points.
   - **Rejected** with `Owner name must be at most 200 characters.`: 201 code points.
   - **Rejected** with `Owner name is required.`: null, `""`, `"   "`, and tabs/newlines only.
@@ -102,7 +102,7 @@ provide the `dotnet-ef` tool for the migration (research R4).
   - `Parse` throws `DomainValidationException` with `Field` = `OwnerName` for an invalid value.
 
   Expected **red**.
-- [ ] T008 [P] [TEST] (test-writer) Create `tests/Wallet.Domain.Tests/Accounts/AccountTests.cs` (trait `BR-06`, `BR-07`, `FR-002`, `FR-003`, `US1-AS2`, `US1-AS5`). `Account.Open(name, cpf, now)` with explicit `DateTimeOffset` instants (no clock). Cases:
+- [X] T008 [P] [TEST] (test-writer) Create `tests/Wallet.Domain.Tests/Accounts/AccountTests.cs` (trait `BR-06`, `BR-07`, `FR-002`, `FR-003`, `US1-AS2`, `US1-AS5`). `Account.Open(name, cpf, now)` with explicit `DateTimeOffset` instants (no clock). Cases:
   - **BR-07**: `Balance` is exactly `0.0000m`.
   - **Timestamps**: `CreatedAt == UpdatedAt` = `now` truncated to whole milliseconds and in UTC (`2026-12-07T15:00:00.1234567Z` → `.123`; an input with offset `-03:00` comes back as the same instant with offset zero).
   - **Id**: `Id.Version == 7`, and the id's embedded Unix-millisecond timestamp equals `CreatedAt`.
@@ -114,10 +114,10 @@ provide the `dotnet-ef` tool for the migration (research R4).
 
 ### Implementation (implementer)
 
-- [ ] T009 [IMPL] (implementer) Create `src/Wallet.Domain/Common/ValidationFailure.cs` (`sealed record ValidationFailure(string Field, string Message)`) and `src/Wallet.Domain/Common/DomainValidationException.cs` (`IReadOnlyList<ValidationFailure> Failures`; it requires at least one failure, and its message never contains submitted values). Signatures as in plan.md. Depends on T006–T008 being red. Serves BR-06 and research R8.
-- [ ] T010 [P] [IMPL] (implementer) Create `src/Wallet.Domain/Accounts/Cpf.cs` per data-model.md "Cpf": `Length = 11`, `TryCreate`, `Parse`. Use ASCII digits only (`'0'`–`'9'`, not `char.IsDigit`); reject a digit repeated 11 times; mod-11 check digits with weights 10→2 and 11→2, where a remainder below 2 gives 0. No trimming or stripping. Use the exact messages from the data-model table. BCL only. Makes T006 green. Depends on T009. Serves BR-06, FR-005 and SC-003.
-- [ ] T011 [P] [IMPL] (implementer) Create `src/Wallet.Domain/Accounts/OwnerName.cs` per data-model.md "OwnerName": `MaxLength = 200`; `Trim()` first, then count code points with `EnumerateRunes().Count()` (1–200), then reject any Unicode `Cc` control character in the trimmed value (FR-018); `TryCreate`, `Parse`; exact messages. Makes T007 green. Depends on T009. Serves BR-06, FR-004, FR-018 and research R7.
-- [ ] T012 [IMPL] (implementer) Create `src/Wallet.Domain/Accounts/Account.cs`:
+- [X] T009 [IMPL] (implementer) Create `src/Wallet.Domain/Common/ValidationFailure.cs` (`sealed record ValidationFailure(string Field, string Message)`) and `src/Wallet.Domain/Common/DomainValidationException.cs` (`IReadOnlyList<ValidationFailure> Failures`; it requires at least one failure, and its message never contains submitted values). Signatures as in plan.md. Depends on T006–T008 being red. Serves BR-06 and research R8.
+- [X] T010 [P] [IMPL] (implementer) Create `src/Wallet.Domain/Accounts/Cpf.cs` per data-model.md "Cpf": `Length = 11`, `TryCreate`, `Parse`. Use ASCII digits only (`'0'`–`'9'`, not `char.IsDigit`); reject a digit repeated 11 times; mod-11 check digits with weights 10→2 and 11→2, where a remainder below 2 gives 0. No trimming or stripping. Use the exact messages from the data-model table. BCL only. Makes T006 green. Depends on T009. Serves BR-06, FR-005 and SC-003.
+- [X] T011 [P] [IMPL] (implementer) Create `src/Wallet.Domain/Accounts/OwnerName.cs` per data-model.md "OwnerName": `MaxLength = 200`; `Trim()` first, then count code points with `EnumerateRunes().Count()` (1–200), then reject any Unicode `Cc` control character in the trimmed value (FR-018); `TryCreate`, `Parse`; exact messages. Makes T007 green. Depends on T009. Serves BR-06, FR-004, FR-018 and research R7.
+- [X] T012 [IMPL] (implementer) Create `src/Wallet.Domain/Accounts/Account.cs`:
   - Properties `Id`, `OwnerName`, `OwnerDocument` (`Cpf`), `Balance`, `CreatedAt`, `UpdatedAt` with private setters, plus a private parameterless constructor for EF materialisation. No EF reference.
   - `static Account Open(string? ownerName, string? ownerDocument, DateTimeOffset now)` collects the failures of both fields (field names `nameof(OwnerName)` and `nameof(OwnerDocument)`) and throws one `DomainValidationException`.
   - Converts `now` to UTC and truncates it to milliseconds; `Id = Guid.CreateVersion7(createdAt)`; `Balance = 0.0000m`; `UpdatedAt = CreatedAt`.
