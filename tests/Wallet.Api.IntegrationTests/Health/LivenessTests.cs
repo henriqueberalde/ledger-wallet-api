@@ -5,10 +5,7 @@ namespace Wallet.Api.IntegrationTests.Health;
 
 public class LivenessTests(PostgreSqlContainerFixture database)
 {
-    private const string LivenessPath = "/health/live";
     private const string UnknownHealthPath = "/health/other";
-    private const string HealthyBody = "Healthy";
-    private const string PlainTextMediaType = "text/plain";
 
     [Fact]
     [Trait("Requirement", "FR-001")]
@@ -18,9 +15,9 @@ public class LivenessTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(LivenessPath, TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(HealthContract.LivenessPath, TestContext.Current.CancellationToken);
 
-        await AssertHealthyPlainText(response);
+        await HealthResponseAssert.PlainTextAsync(response, HttpStatusCode.OK, HealthContract.HealthyBody);
     }
 
     [Fact]
@@ -32,9 +29,9 @@ public class LivenessTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(UnreachableDatabase.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(LivenessPath, TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(HealthContract.LivenessPath, TestContext.Current.CancellationToken);
 
-        await AssertHealthyPlainText(response);
+        await HealthResponseAssert.PlainTextAsync(response, HttpStatusCode.OK, HealthContract.HealthyBody);
     }
 
     [Fact]
@@ -48,12 +45,5 @@ public class LivenessTests(PostgreSqlContainerFixture database)
         using var response = await client.GetAsync(UnknownHealthPath, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    private static async Task AssertHealthyPlainText(HttpResponseMessage response)
-    {
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(PlainTextMediaType, response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(HealthyBody, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 }

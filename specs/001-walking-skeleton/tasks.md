@@ -151,8 +151,8 @@ be overridden by an environment variable.
 
 **Closing task 2 of 2: refactor duplication (separate commit; Principle VII; no behaviour change; build and tests green before and after)**
 
-- [ ] T023 [P] [IMPL] (implementer) Refactor duplicated code under `src/`, for example the repeated health-check mapping options in `src/Wallet.Api/Health/HealthCheckEndpoints.cs`. Files: `src/**/*.cs`. Depends on T021 and T022.
-- [ ] T024 [P] [TEST] (test-writer) Refactor duplicated code under `tests/`, for example repeated factory/client creation and repeated status/body assertions in `tests/Wallet.Api.IntegrationTests/Health/*.cs` and `tests/Wallet.Api.IntegrationTests/Configuration/*.cs`. Files: `tests/**/*.cs`. Depends on T021 and T022.
+- [X] T023 [P] [IMPL] (implementer) Refactor duplicated code under `src/`, for example the repeated health-check mapping options in `src/Wallet.Api/Health/HealthCheckEndpoints.cs`. Files: `src/**/*.cs`. Depends on T021 and T022.
+- [X] T024 [P] [TEST] (test-writer) Refactor duplicated code under `tests/`, for example repeated factory/client creation and repeated status/body assertions in `tests/Wallet.Api.IntegrationTests/Health/*.cs` and `tests/Wallet.Api.IntegrationTests/Configuration/*.cs`. Files: `tests/**/*.cs`. Depends on T021 and T022.
 
 ---
 

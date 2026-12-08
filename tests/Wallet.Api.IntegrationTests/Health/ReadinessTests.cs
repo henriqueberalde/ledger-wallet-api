@@ -5,11 +5,6 @@ namespace Wallet.Api.IntegrationTests.Health;
 
 public class ReadinessTests(PostgreSqlContainerFixture database)
 {
-    private const string ReadinessPath = "/health/ready";
-    private const string HealthyBody = "Healthy";
-    private const string UnhealthyBody = "Unhealthy";
-    private const string PlainTextMediaType = "text/plain";
-
     private static readonly string[] ForbiddenBodyFragments = ["db.invalid", "Host=", "Npgsql", "Exception"];
 
     [Fact]
@@ -21,9 +16,9 @@ public class ReadinessTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(ReadinessPath, TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(HealthContract.ReadinessPath, TestContext.Current.CancellationToken);
 
-        await AssertPlainText(response, HttpStatusCode.OK, HealthyBody);
+        await HealthResponseAssert.PlainTextAsync(response, HttpStatusCode.OK, HealthContract.HealthyBody);
     }
 
     [Fact]
@@ -35,9 +30,9 @@ public class ReadinessTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(UnreachableDatabase.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(ReadinessPath, TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(HealthContract.ReadinessPath, TestContext.Current.CancellationToken);
 
-        var body = await AssertPlainText(response, HttpStatusCode.ServiceUnavailable, UnhealthyBody);
+        var body = await HealthResponseAssert.PlainTextAsync(response, HttpStatusCode.ServiceUnavailable, HealthContract.UnhealthyBody);
         foreach (var fragment in ForbiddenBodyFragments)
         {
             Assert.DoesNotContain(fragment, body, StringComparison.Ordinal);
@@ -55,22 +50,12 @@ public class ReadinessTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(dedicatedDatabase.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var whileRunning = await client.GetAsync(ReadinessPath, cancellationToken);
-        await AssertPlainText(whileRunning, HttpStatusCode.OK, HealthyBody);
+        using var whileRunning = await client.GetAsync(HealthContract.ReadinessPath, cancellationToken);
+        await HealthResponseAssert.PlainTextAsync(whileRunning, HttpStatusCode.OK, HealthContract.HealthyBody);
 
         await dedicatedDatabase.StopAsync();
 
-        using var afterStop = await client.GetAsync(ReadinessPath, cancellationToken);
-        await AssertPlainText(afterStop, HttpStatusCode.ServiceUnavailable, UnhealthyBody);
-    }
-
-    private static async Task<string> AssertPlainText(
-        HttpResponseMessage response, HttpStatusCode expectedStatus, string expectedBody)
-    {
-        Assert.Equal(expectedStatus, response.StatusCode);
-        Assert.Equal(PlainTextMediaType, response.Content.Headers.ContentType?.MediaType);
-        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(expectedBody, body);
-        return body;
+        using var afterStop = await client.GetAsync(HealthContract.ReadinessPath, cancellationToken);
+        await HealthResponseAssert.PlainTextAsync(afterStop, HttpStatusCode.ServiceUnavailable, HealthContract.UnhealthyBody);
     }
 }

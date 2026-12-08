@@ -5,8 +5,6 @@ namespace Wallet.Api.IntegrationTests.Configuration;
 
 public class DatabaseConfigurationTests
 {
-    private const string ConnectionStringKey = "ConnectionStrings:Wallet";
-
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -20,6 +18,6 @@ public class DatabaseConfigurationTests
 
         var exception = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
 
-        Assert.Contains(ConnectionStringKey, exception.Message, StringComparison.Ordinal);
+        Assert.Contains(HealthContract.ConnectionStringKey, exception.Message, StringComparison.Ordinal);
     }
 }

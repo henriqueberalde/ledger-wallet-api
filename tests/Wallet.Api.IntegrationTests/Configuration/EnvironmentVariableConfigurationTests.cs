@@ -7,7 +7,6 @@ namespace Wallet.Api.IntegrationTests.Configuration;
 public sealed class EnvironmentVariableConfigurationTests : IDisposable
 {
     private const string EnvironmentVariableName = "ConnectionStrings__Wallet";
-    private const string ReadinessPath = "/health/ready";
 
     private readonly string? _previousValue = Environment.GetEnvironmentVariable(EnvironmentVariableName);
     private readonly PostgreSqlContainerFixture _database;
@@ -27,7 +26,7 @@ public sealed class EnvironmentVariableConfigurationTests : IDisposable
         await using var factory = WalletApiFactory.WithoutOverride();
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(ReadinessPath, TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(HealthContract.ReadinessPath, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

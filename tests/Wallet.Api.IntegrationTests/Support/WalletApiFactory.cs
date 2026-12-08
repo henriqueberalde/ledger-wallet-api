@@ -6,8 +6,6 @@ namespace Wallet.Api.IntegrationTests.Support;
 
 public sealed class WalletApiFactory : WebApplicationFactory<Program>
 {
-    private const string ConnectionStringKey = "ConnectionStrings:Wallet";
-
     private readonly bool _overrideConnectionString;
     private readonly string? _connectionString;
 
@@ -34,6 +32,6 @@ public sealed class WalletApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(
-                [new KeyValuePair<string, string?>(ConnectionStringKey, _connectionString)]));
+                [new KeyValuePair<string, string?>(HealthContract.ConnectionStringKey, _connectionString)]));
     }
 }
