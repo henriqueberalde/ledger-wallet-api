@@ -12,8 +12,16 @@ public static class AccountEndpoints
     {
         var group = endpoints.MapGroup(RoutePrefix).WithTags("Accounts");
 
-        group.MapPost(string.Empty, CreateAsync).WithName("CreateAccount");
-        group.MapGet("/{id}", GetAsync).WithName("GetAccount");
+        group.MapPost(string.Empty, CreateAsync).WithName("CreateAccount")
+            .Produces<AccountResponse>(StatusCodes.Status201Created)
+            .ProducesValidationProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
+        group.MapGet("/{id}", GetAsync).WithName("GetAccount")
+            .Produces<AccountResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         return endpoints;
     }

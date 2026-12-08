@@ -357,7 +357,7 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
 
 ### Tests (test-writer)
 
-- [ ] T033 [P] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Support/OpenApiDocumentReader.cs` (loads the document as `JsonDocument`, resolves `#/components/schemas/...` `$ref`s, and treats a schema `type` as a set because OpenAPI 3.1 allows a string or an array). Create `tests/Wallet.Api.IntegrationTests/OpenApi/OpenApiDocumentTests.cs` (trait `FR-020`, Principle V), with the default (Development) factory and the shared container. Fetch `/openapi/v1.json` and assert, quoting `contracts/openapi.md`:
+- [X] T033 [P] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Support/OpenApiDocumentReader.cs` (loads the document as `JsonDocument`, resolves `#/components/schemas/...` `$ref`s, and treats a schema `type` as a set because OpenAPI 3.1 allows a string or an array). Create `tests/Wallet.Api.IntegrationTests/OpenApi/OpenApiDocumentTests.cs` (trait `FR-020`, Principle V), with the default (Development) factory and the shared container. Fetch `/openapi/v1.json` and assert, quoting `contracts/openapi.md`:
   - (a) `info.title` `Wallet API`, `info.version` `v1`; the `paths` keys are **exactly** `/api/v1/accounts`, `/api/v1/accounts/{id}`, `/health/live`, `/health/ready`.
   - (b) POST `/api/v1/accounts`:
     - `operationId` `CreateAccount`, tag `Accounts`;
@@ -371,7 +371,7 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
   - (e) `/health/live` GET has 200 `text/plain`; `/health/ready` GET has 200 and 503 `text/plain`; both tagged `Health`.
 
   Expected **red** (404: no document). Depends on T032.
-- [ ] T034 [P] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/OpenApi/ApiDocumentationAvailabilityTests.cs` (trait `FR-020`, Principle VI):
+- [X] T034 [P] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/OpenApi/ApiDocumentationAvailabilityTests.cs` (trait `FR-020`, Principle VI):
   - (a) Default (Development) factory: `/openapi/v1.json` → 200 `application/json`; `/scalar` → 200 `text/html`, and the body references `/openapi/v1.json`.
   - (b) Configuration override `ApiDocumentation:Enabled` = `false`: both routes → 404.
   - (c) Configuration override `ApiDocumentation:Enabled` = `maybe`: the host fails to start (an exception from creating the client; accept `InvalidOperationException` or `OptionsValidationException`, plus the disposed-container race documented in `DatabaseConfigurationTests`).
@@ -381,7 +381,7 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
 
 ### Implementation (implementer)
 
-- [ ] T035 [IMPL] (implementer) Documentation switch and endpoints:
+- [X] T035 [IMPL] (implementer) Documentation switch and endpoints:
   - `src/Wallet.Api/Wallet.Api.csproj`: add `PackageReference`s `Microsoft.AspNetCore.OpenApi` and `Scalar.AspNetCore`.
   - `src/Wallet.Api/Documentation/ApiDocumentationOptions.cs` (`SectionName = "ApiDocumentation"`, `bool Enabled`).
   - `src/Wallet.Api/Documentation/ApiDocumentationServiceCollectionExtensions.cs`, `AddApiDocumentation()`: options `BindConfiguration` + `ValidateOnStart`; `AddOpenApi("v1")` with info title `Wallet API`, version `v1`.
@@ -390,14 +390,15 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
   - `src/Wallet.Api/Program.cs`: `AddApiDocumentation()` and `MapApiDocumentation()`.
 
   Makes T034 green. Depends on T033 and T034 being red. Serves FR-020, Principle VI and research R15/R16.
-- [ ] T036 [P] [IMPL] (implementer) OpenAPI transformers, registered in `AddApiDocumentation()` (`src/Wallet.Api/Documentation/ApiDocumentationServiceCollectionExtensions.cs`):
+- [X] T036 [P] [IMPL] (implementer) OpenAPI transformers, registered in `AddApiDocumentation()` (`src/Wallet.Api/Documentation/ApiDocumentationServiceCollectionExtensions.cs`):
+  - (added during implementation) `src/Wallet.Api/Documentation/TimestampSchemaTransformer.cs`: the custom `UtcTimestampJsonConverter` made the generator emit `createdAt` as `format: date-time` with no `type`; this transformer restores `type: string, format: date-time` for `DateTimeOffset` (research R17).
   - `src/Wallet.Api/Documentation/MoneySchemaTransformer.cs`: every `decimal` schema becomes `type: number`, `format: decimal`.
   - `src/Wallet.Api/Documentation/ProblemDetailsSchemaTransformer.cs`: the `ProblemDetails` and `HttpValidationProblemDetails` schemas gain required string properties `code` and `traceId`.
   - `src/Wallet.Api/Documentation/LocationHeaderOperationTransformer.cs`: adds a `Location` header (`string`, `uri-reference`) to every 201 response.
   - `src/Wallet.Api/Documentation/HealthEndpointsDocumentTransformer.cs`: adds GET `/health/live` (200 `text/plain`) and GET `/health/ready` (200 and 503 `text/plain`), tag `Health`, using the `HealthCheckEndpoints` path constants. **Do not** change `MapHealthChecks`.
 
   Depends on T035. Serves FR-020, Principle I/V and research R17.
-- [ ] T037 [P] [IMPL] (implementer) Endpoint metadata in `src/Wallet.Api/Accounts/AccountEndpoints.cs`, per `contracts/openapi.md`:
+- [X] T037 [P] [IMPL] (implementer) Endpoint metadata in `src/Wallet.Api/Accounts/AccountEndpoints.cs`, per `contracts/openapi.md`:
   - group tag `Accounts`;
   - POST: `WithName("CreateAccount")`, `Produces<AccountResponse>(201)`, `ProducesValidationProblem(400)`, `ProducesProblem(409)`, `ProducesProblem(415)`, `ProducesProblem(500)`;
   - GET: `WithName("GetAccount")`, `Produces<AccountResponse>(200)`, `ProducesProblem(404)`, `ProducesProblem(500)`.

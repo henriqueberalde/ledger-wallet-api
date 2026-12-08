@@ -410,3 +410,9 @@ explicit fix, and the contract test (T033) pins the result.
 - **Rejected**: Replacing `MapHealthChecks` with minimal-API endpoints only to get them described
   (it changes 001's tested behaviour). XML-comment-driven descriptions (`GenerateDocumentationFile`
   is now on, but nothing in the contract depends on prose).
+
+- **Timestamps in the document (added during implementation)**: because `createdAt` is written by the custom
+  `UtcTimestampJsonConverter`, the generator could not infer its type and emitted only `format: date-time`.
+  `TimestampSchemaTransformer` sets `type: string, format: date-time` for `DateTimeOffset` schemas, as the
+  contract requires.
+
