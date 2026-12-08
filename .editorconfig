@@ -1,0 +1,9 @@
+root = true
+
+[*.cs]
+# Unused using directives fail the build (EnforceCodeStyleInBuild + TreatWarningsAsErrors).
+dotnet_diagnostic.IDE0005.severity = warning
+
+[src/Wallet.Infrastructure/Persistence/Migrations/*.cs]
+# EF Core generates migrations; they are never edited by hand.
+generated_code = true

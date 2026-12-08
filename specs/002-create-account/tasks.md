@@ -39,16 +39,16 @@ validation and the two Principle VII closing groups. Each group is a `[TEST]` se
 **Purpose**: Enable IDE0005 first, so every file written later is held to it (research R1), and
 provide the `dotnet-ef` tool for the migration (research R4).
 
-- [ ] T001 [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Architecture/CodeStyleConfigurationTests.cs` (uses the existing `RepositoryRoot`). Assert:
+- [X] T001 [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Architecture/CodeStyleConfigurationTests.cs` (uses the existing `RepositoryRoot`). Assert:
   - (a) `Directory.Build.props` sets `EnforceCodeStyleInBuild` to `true` and `GenerateDocumentationFile` to `true`, and its `NoWarn` contains `CS1591`;
   - (b) the root `.editorconfig` has `root = true` and, in a section whose glob matches `*.cs`, `dotnet_diagnostic.IDE0005.severity` set to `warning` or `error`;
   - (c) `.editorconfig` has a section for `src/Wallet.Infrastructure/Persistence/Migrations/*.cs` with `generated_code = true`;
   - (d) `.config/dotnet-tools.json` pins tool `dotnet-ef` at version `10.0.15`.
 
   Expected **red** (files and properties missing). Serves Principle VII and research R1/R4.
-- [ ] T002 [IMPL] (main session) Create the root `.editorconfig`: `root = true`; `[*.cs]` with `dotnet_diagnostic.IDE0005.severity = warning`; `[src/Wallet.Infrastructure/Persistence/Migrations/*.cs]` with `generated_code = true`. File: `.editorconfig`. No agent scope covers it. Depends on T001. Serves Principle VII and research R1.
-- [ ] T003 [IMPL] (main session) Create the local tool manifest with `dotnet new tool-manifest` and `dotnet tool install dotnet-ef --version 10.0.15`. File: `.config/dotnet-tools.json`. Depends on T001. Serves research R4.
-- [ ] T004 [IMPL] (implementer) Build settings and package versions:
+- [X] T002 [IMPL] (main session) Create the root `.editorconfig`: `root = true`; `[*.cs]` with `dotnet_diagnostic.IDE0005.severity = warning`; `[src/Wallet.Infrastructure/Persistence/Migrations/*.cs]` with `generated_code = true`. File: `.editorconfig`. No agent scope covers it. Depends on T001. Serves Principle VII and research R1.
+- [X] T003 [IMPL] (main session) Create the local tool manifest with `dotnet new tool-manifest` and `dotnet tool install dotnet-ef --version 10.0.15`. File: `.config/dotnet-tools.json`. Depends on T001. Serves research R4.
+- [X] T004 [IMPL] (implementer) Build settings and package versions:
   - `Directory.Build.props`: add `EnforceCodeStyleInBuild=true`, `GenerateDocumentationFile=true` and `NoWarn` = `$(NoWarn);CS1591`. Add **no** item of any kind: `ProjectReferenceTests` forbids `PackageReference`, `GlobalPackageReference` and `ProjectReference` there.
   - `Directory.Packages.props`: add `PackageVersion`s, exactly:
     - `Microsoft.EntityFrameworkCore.Design` 10.0.15
@@ -64,7 +64,7 @@ provide the `dotnet-ef` tool for the migration (research R4).
   - Report whether the build shows IDE0005 errors under `tests/` (for T005).
 
   Depends on T002. Serves Principle VII and research R1/R14.
-- [ ] T005 [TEST] (test-writer) Remove every IDE0005 hit that `dotnet build --nologo` reports under `tests/**/*.cs`. This is a no-op if T004 reported none. Then `dotnet build --nologo` has 0 warnings and `dotnet test --nologo --no-build` is fully green, T001 included. Depends on T002, T003 and T004. Serves Principle VII.
+- [X] T005 [TEST] (test-writer) Remove every IDE0005 hit that `dotnet build --nologo` reports under `tests/**/*.cs`. This is a no-op if T004 reported none. Then `dotnet build --nologo` has 0 warnings and `dotnet test --nologo --no-build` is fully green, T001 included. Depends on T002, T003 and T004. Serves Principle VII.
 
 **Checkpoint**: The build fails on any unused `using`. All 001 tests and T001 pass.
 
