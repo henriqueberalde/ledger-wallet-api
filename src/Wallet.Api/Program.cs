@@ -1,5 +1,5 @@
-using Wallet.Infrastructure;
 using Wallet.Api.Health;
+using Wallet.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 

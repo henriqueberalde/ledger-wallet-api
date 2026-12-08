@@ -137,7 +137,7 @@ be overridden by an environment variable.
 
 ## Phase 5: Polish and Principle VII closing tasks
 
-- [ ] T020 [IMPL] (implementer) Run the validation in `specs/001-walking-skeleton/quickstart.md` sections 1 and 2:
+- [X] T020 [IMPL] (implementer) Run the validation in `specs/001-walking-skeleton/quickstart.md` sections 1 and 2:
   - `dotnet build --nologo` with 0 warnings (SC-001, US3 AS1).
   - `time dotnet test --nologo --no-build` under 2 minutes with 0 failures (SC-001, SC-004).
   - `docker ps -a --filter "label=org.testcontainers=true"` shows no leftover PostgreSQL container (US3 AS2).
@@ -146,8 +146,8 @@ be overridden by an environment variable.
 
 **Closing task 1 of 2: remove unused code (one commit; Principle VII; no behaviour change; build and tests green before and after)**
 
-- [ ] T021 [P] [IMPL] (implementer) Remove unused or unreachable code under `src/` and in `Directory.Packages.props`: unused `using` directives, unreferenced members, and any `PackageVersion` that no project references. Files: `src/**/*.cs`, `src/**/*.csproj`, `Directory.Packages.props`. Depends on T020.
-- [ ] T022 [P] [TEST] (test-writer) Remove unused or unreachable code under `tests/`: unused `using` directives, unused helpers, and unused `WalletApiFactory` modes. Files: `tests/**/*.cs`, `tests/**/*.csproj`. Depends on T020.
+- [X] T021 [P] [IMPL] (implementer) Remove unused or unreachable code under `src/` and in `Directory.Packages.props`: unused `using` directives, unreferenced members, and any `PackageVersion` that no project references. Files: `src/**/*.cs`, `src/**/*.csproj`, `Directory.Packages.props`. Depends on T020.
+- [X] T022 [P] [TEST] (test-writer) Remove unused or unreachable code under `tests/`: unused `using` directives, unused helpers, and unused `WalletApiFactory` modes. Files: `tests/**/*.cs`, `tests/**/*.csproj`. Depends on T020.
 
 **Closing task 2 of 2: refactor duplication (separate commit; Principle VII; no behaviour change; build and tests green before and after)**
 
