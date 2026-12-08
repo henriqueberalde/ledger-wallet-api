@@ -1,8 +1,9 @@
+using Wallet.Infrastructure;
 using Wallet.Api.Health;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHealthChecks();
+builder.Services.AddInfrastructure();
 
 var app = builder.Build();
 

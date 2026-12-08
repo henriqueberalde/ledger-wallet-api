@@ -14,6 +14,11 @@ public static class HealthCheckEndpoints
             Predicate = _ => false,
         });
 
+        endpoints.MapHealthChecks(ReadinessPath, new HealthCheckOptions
+        {
+            Predicate = _ => true,
+        });
+
         return endpoints;
     }
 }
