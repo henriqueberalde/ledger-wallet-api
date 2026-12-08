@@ -62,15 +62,22 @@ Every error has `Content-Type: application/problem+json` and a `traceId`. Applic
 
 ## 4. API documentation (FR-020)
 
-`dotnet run` uses the Development environment, where `ApiDocumentation:Enabled` is `true`:
+The project has no launch profile, so `dotnet run` starts in **Production**, where the documentation is off.
+Run it as Development, where `ApiDocumentation:Enabled` is `true`:
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Wallet.Api
+```
+
 
 | Request | Expected |
 |---|---|
 | `curl -i <url>/openapi/v1.json` | 200, OpenAPI 3.1 JSON with the four paths of [contracts/openapi.md](./contracts/openapi.md) |
 | open `<url>/scalar` in a browser | the Scalar reference, listing Accounts and Health; "Try it" on POST creates an account |
 
-Then turn the switch off: `ApiDocumentation__Enabled=false dotnet run --project src/Wallet.Api`.
-Both routes now answer 404. This is also the default outside Development (`appsettings.json`).
+Then turn the switch off: `ASPNETCORE_ENVIRONMENT=Development ApiDocumentation__Enabled=false dotnet run --project src/Wallet.Api`.
+Both routes now answer 404. This is also the default outside Development (`appsettings.json`), including a
+plain `dotnet run`.
 
 ## References
 

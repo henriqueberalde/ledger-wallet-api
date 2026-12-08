@@ -411,7 +411,7 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
 
 ## Phase 8: Polish and Principle VII closing tasks
 
-- [ ] T038 [IMPL] (implementer) Run `specs/002-create-account/quickstart.md` sections 1, 2 and 4:
+- [X] T038 [IMPL] (implementer) Run `specs/002-create-account/quickstart.md` sections 1, 2 and 4:
   - `dotnet build --nologo` with 0 warnings, and the IDE0005 one-off check (reverted);
   - `time dotnet test --nologo --no-build` under 2 minutes with 0 failures;
   - `docker ps -a --filter "label=org.testcontainers=true"` shows no container left;
