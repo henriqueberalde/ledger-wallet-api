@@ -69,7 +69,6 @@ Run it as Development, where `ApiDocumentation:Enabled` is `true`:
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Wallet.Api
 ```
 
-
 | Request | Expected |
 |---|---|
 | `curl -i <url>/openapi/v1.json` | 200, OpenAPI 3.1 JSON with the four paths of [contracts/openapi.md](./contracts/openapi.md) |

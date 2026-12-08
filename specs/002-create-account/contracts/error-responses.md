@@ -26,7 +26,7 @@ properties (research R17).
 | 400 | `VALIDATION_ERROR` | `One or more validation errors occurred.` | none | invalid fields (FR-006, FR-018); malformed body |
 | 404 | `ACCOUNT_NOT_FOUND` | `Account not found.` | `No account exists with the given identifier.` | FR-011 |
 | 409 | `ACCOUNT_ALREADY_EXISTS` | `Account already exists.` | `An account already exists for this owner document.` | FR-007, FR-008 |
-| 415 | `UNSUPPORTED_MEDIA_TYPE` | `Unsupported media type.` | `The request body must be sent as application/json.` | FR-019: `BadHttpRequestException` with `StatusCode` 415 |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | `Unsupported media type.` | `The request body must be sent as application/json.` | FR-019: `BadHttpRequestException` with `StatusCode` 415 (body without `Content-Type`), or routing's empty 415 for a non-JSON `Content-Type` such as `text/plain`, rewritten by the 415-only status-code-pages writer (research R9) |
 | 500 | `INTERNAL_ERROR` | `An unexpected error occurred.` | none | FR-013 |
 
 ## `errors` keys for 400
@@ -86,4 +86,5 @@ properties (research R17).
 ## Not covered
 
 Responses the framework produces without an exception (unmatched route 404, 405) keep their empty
-bodies; the health probes keep their plain-text bodies (001 Complexity Tracking #2).
+bodies, except 415, which always gets the `UNSUPPORTED_MEDIA_TYPE` problem above; Kestrel's 413, 408 and 431
+keep their status with an empty body (research R9); the health probes keep their plain-text bodies (001 Complexity Tracking #2).

@@ -217,7 +217,7 @@ src/
 │           └── + WalletDbContextModelSnapshot.cs
 └── Wallet.Api/
     ├── ~ Wallet.Api.csproj                       # + EF Design (PrivateAssets=all), OpenApi, Scalar
-    ├── ~ Program.cs                              # AddApplication, AddWalletApi, AddApiDocumentation, UseExceptionHandler, MapAccountEndpoints, MapApiDocumentation
+    ├── ~ Program.cs                              # AddApplication, AddWalletApi, AddApiDocumentation, UseExceptionHandler, UseStatusCodePages (415 only), MapAccountEndpoints, MapApiDocumentation
     ├── ~ appsettings.json                        # + "ApiDocumentation": { "Enabled": false }
     ├── + appsettings.Development.json            # "ApiDocumentation": { "Enabled": true }
     ├── + ApiServiceCollectionExtensions.cs
@@ -228,7 +228,8 @@ src/
     ├── Errors/
     │   ├── + ErrorCodes.cs
     │   ├── + WalletProblemDetails.cs
-    │   └── + ProblemDetailsExceptionHandler.cs
+    │   ├── + ProblemDetailsExceptionHandler.cs
+    │   └── + UnsupportedMediaTypeStatusCodeWriter.cs   # added in implementation: routing's text/plain 415 (research R9)
     ├── Json/
     │   ├── + MoneyJsonConverter.cs
     │   └── + UtcTimestampJsonConverter.cs
@@ -239,7 +240,8 @@ src/
         ├── + MoneySchemaTransformer.cs
         ├── + ProblemDetailsSchemaTransformer.cs
         ├── + LocationHeaderOperationTransformer.cs
-        └── + HealthEndpointsDocumentTransformer.cs
+        ├── + HealthEndpointsDocumentTransformer.cs
+        └── + TimestampSchemaTransformer.cs   # added in implementation (research R17)
 tests/
 ├── Wallet.Domain.Tests/
 │   └── Accounts/
@@ -325,8 +327,7 @@ src/Wallet.Domain/Accounts/AccountAlreadyExistsException.cs
 
 src/Wallet.Domain/Accounts/AccountNotFoundException.cs
   public sealed class AccountNotFoundException : Exception
-    public AccountNotFoundException(Guid accountId)
-    public Guid AccountId { get; }
+    public AccountNotFoundException()   // fixed message, no account data
 
 src/Wallet.Application/Accounts/IAccountRepository.cs
   public interface IAccountRepository
@@ -438,11 +439,12 @@ src/Wallet.Api/Documentation/ApiDocumentationServiceCollectionExtensions.cs
 
 src/Wallet.Api/Documentation/ApiDocumentationEndpoints.cs
   public static class ApiDocumentationEndpoints
-    public const string DocumentRoute = "/openapi/{documentName}.json";
-    public const string ScalarRoute = "/scalar";
-    public static WebApplication MapApiDocumentation(this WebApplication app)
-    // reads IOptions<ApiDocumentationOptions>; if Enabled: MapOpenApi(DocumentRoute) and
-    // MapScalarApiReference(ScalarRoute) with OpenApiRoutePattern = DocumentRoute; else maps nothing
+    public const string DocumentName = "v1";
+    public const string DocumentRoutePattern = "/openapi/{documentName}.json";
+    public const string ScalarPath = "/scalar";
+    public static IEndpointRouteBuilder MapApiDocumentation(this WebApplication app)
+    // reads IOptions<ApiDocumentationOptions>; if Enabled: MapOpenApi(DocumentRoutePattern) and
+    // MapScalarApiReference(ScalarPath) with OpenApiRoutePattern = DocumentRoutePattern; else maps nothing
 
 src/Wallet.Api/Documentation/MoneySchemaTransformer.cs
   public sealed class MoneySchemaTransformer : IOpenApiSchemaTransformer          // decimal → number/decimal

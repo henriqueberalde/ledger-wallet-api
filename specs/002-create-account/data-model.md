@@ -63,7 +63,7 @@ Messages never echo the submitted value.
 | `ValidationFailure` | `Common/ValidationFailure.cs` | `sealed record (string Field, string Message)` |
 | `DomainValidationException` | `Common/DomainValidationException.cs` | `IReadOnlyList<ValidationFailure> Failures`; at least one failure |
 | `AccountAlreadyExistsException` | `Accounts/AccountAlreadyExistsException.cs` | no account data in message or properties (FR-017) |
-| `AccountNotFoundException` | `Accounts/AccountNotFoundException.cs` | carries the requested `Guid AccountId` |
+| `AccountNotFoundException` | `Accounts/AccountNotFoundException.cs` | parameterless, fixed message, no account data (the unused `AccountId` was removed in the cleanup commit) |
 
 ## Application (`src/Wallet.Application`)
 
