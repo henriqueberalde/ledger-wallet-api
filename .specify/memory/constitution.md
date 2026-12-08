@@ -16,6 +16,9 @@
 
 - Dependencies point inward: Api → Application → Domain; Infrastructure implements
   Application interfaces.
+- Api MAY reference Infrastructure only as the composition root, to register services at
+  startup (e.g. `AddInfrastructure()` in `Program.cs`); endpoints and handlers depend only on
+  Application abstractions.
 - Domain MUST NOT reference frameworks or I/O libraries.
 - Business rules live in the domain, never in endpoints, repositories or SQL.
 - Follow SOLID; inject dependencies through abstractions.
@@ -81,4 +84,4 @@
   principle, MINOR adds one, PATCH clarifies wording.
 - Every plan passes the Constitution Check; deviations are justified in Complexity Tracking.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.0.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
