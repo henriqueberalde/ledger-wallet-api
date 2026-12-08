@@ -1,0 +1,41 @@
+{
+  "protectedBranches": [
+    "main"
+  ],
+  "build": "dotnet build --nologo",
+  "test": "dotnet test --nologo --no-build",
+  "writable": {
+    "planner": [
+      "specs/*"
+    ],
+    "test-writer": [
+      "tests/*"
+    ],
+    "implementer": [
+      "src/*",
+      "Wallet.sln",
+      "Directory.Build.props",
+      "Directory.Packages.props",
+      "docker-compose.yml",
+      "specs/*/tasks.md"
+    ]
+  },
+  "shellProtected": {
+    "test-writer": [
+      "src/"
+    ],
+    "implementer": [
+      "tests/"
+    ]
+  },
+  "readonlyCommands": [
+    "dotnet (build|test|list|--info|--version)"
+  ],
+  "bashBlocklist": [
+    "terraform[[:space:]]+(apply|destroy|import|state)",
+    "dotnet[[:space:]]+ef[[:space:]]+(database[[:space:]]+drop|migrations[[:space:]]+remove)",
+    "\\.tfstate",
+    "(^|[;&|[:space:]])(sudo|aws)[[:space:]]",
+    "docker[[:space:]]+(system|volume)[[:space:]]+prune"
+  ]
+}

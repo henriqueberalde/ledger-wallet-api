@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect solution
+        id: sln
+        run: |
+          if compgen -G "*.sln" >/dev/null || compgen -G "*.slnx" >/dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No solution file yet; skipping build and tests."
+          fi
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.sln.outputs.found == 'true'
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        if: steps.sln.outputs.found == 'true'
+        run: dotnet restore
+
+      - name: Build
+        if: steps.sln.outputs.found == 'true'
+        run: dotnet build --no-restore --configuration Release
+
+      # Integration tests start PostgreSQL through Testcontainers; ubuntu-latest has Docker.
+      - name: Test
+        if: steps.sln.outputs.found == 'true'
+        run: dotnet test --no-build --configuration Release --logger "trx;LogFilePrefix=results"
+
+      - name: Upload test results
+        if: always() && steps.sln.outputs.found == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
