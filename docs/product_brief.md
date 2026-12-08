@@ -131,6 +131,7 @@ Errors are ProblemDetails (`application/problem+json`) with a `code` and `traceI
 | 400 | IDEMPOTENCY\_KEY\_MISSING | BR-09: header missing or too long |
 | 404 | ACCOUNT\_NOT\_FOUND | A referenced account does not exist |
 | 409 | ACCOUNT\_ALREADY\_EXISTS | BR-06: the CPF already has an account |
+| 415 | UNSUPPORTED\_MEDIA\_TYPE | A request body is not sent as `application/json` |
 | 422 | INSUFFICIENT\_FUNDS | BR-03 |
 | 422 | SAME\_ACCOUNT\_TRANSFER | BR-04 |
 | 422 | IDEMPOTENCY\_KEY\_REUSED | BR-09: same key, different request, within the window |

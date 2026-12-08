@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Wallet.Api.IntegrationTests.Support;
@@ -9,10 +8,6 @@ namespace Wallet.Api.IntegrationTests.Configuration;
 
 public class DatabaseConfigurationTests
 {
-    // ObjectName reported by the ObjectDisposedException that a disposed DI container throws
-    // (verified empirically: ServiceCollection().BuildServiceProvider(), Dispose(), GetService(...)).
-    private const string DisposedContainerObjectName = "IServiceProvider";
-
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -47,15 +42,12 @@ public class DatabaseConfigurationTests
 
         var exception = Record.Exception(() => factory.CreateClient());
 
-        // With minimal hosting, WebApplicationFactory runs Program on another thread. When start-up validation
-        // fails, Program exits and disposes the host's service provider while DeferredHost.StartAsync is still
-        // resolving a service from it. Either OptionsValidationException or ObjectDisposedException can surface,
-        // depending on timing. Both mean the app refused to start. An ObjectDisposedException is accepted only when
-        // it comes from the disposed container; any other exception is a real failure.
+        // Either OptionsValidationException or ObjectDisposedException can surface (see StartupFailure). Both mean
+        // the app refused to start. An ObjectDisposedException is accepted only when it comes from the disposed
+        // container; any other exception is a real failure.
         Assert.True(
-            exception is OptionsValidationException
-                || exception is ObjectDisposedException { ObjectName: DisposedContainerObjectName },
-            $"Expected OptionsValidationException or ObjectDisposedException from {DisposedContainerObjectName} but got: " +
+            exception is OptionsValidationException || StartupFailure.IsDisposedContainer(exception),
+            $"Expected OptionsValidationException or ObjectDisposedException from {StartupFailure.DisposedContainerObjectName} but got: " +
             $"{exception?.GetType().FullName ?? "no exception"}" +
             $"{(exception is ObjectDisposedException ode ? $" (ObjectName: {ode.ObjectName})" : string.Empty)}");
     }

@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
+using Wallet.Infrastructure.Persistence;
 
 namespace Wallet.Api.IntegrationTests.Support;
 
@@ -10,7 +12,16 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime
 
     public string ConnectionString => _container.GetConnectionString();
 
-    public async ValueTask InitializeAsync() => await _container.StartAsync();
+    public async ValueTask InitializeAsync()
+    {
+        await _container.StartAsync();
+
+        await using var context = CreateContext();
+        await context.Database.MigrateAsync();
+    }
+
+    public WalletDbContext CreateContext() =>
+        new(new DbContextOptionsBuilder<WalletDbContext>().UseNpgsql(ConnectionString).Options);
 
     public async Task StopAsync() => await _container.StopAsync();
 
