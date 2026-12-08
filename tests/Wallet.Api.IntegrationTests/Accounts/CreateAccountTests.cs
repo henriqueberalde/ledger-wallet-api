@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Time.Testing;
 using Wallet.Api.IntegrationTests.Support;
@@ -24,7 +23,7 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         await using var factory = CreateFactory(new FakeTimeProvider(FixedInstant));
         using var client = factory.CreateClient();
 
-        using var response = await PostAsync(client, new { ownerName = "Maria Silva", ownerDocument = LiteralCpf });
+        using var response = await AccountsApi.PostAsync(client, new { ownerName = "Maria Silva", ownerDocument = LiteralCpf });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await ReadBodyAsync(response);
@@ -39,8 +38,7 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         Assert.False(body.TryGetProperty("status", out _));
         Assert.False(body.TryGetProperty("updatedAt", out _));
 
-        Assert.Equal(1, await AccountRows.CountByOwnerDocumentAsync(database.ConnectionString, LiteralCpf, cancellationToken));
-        Assert.Equal(["0.0000"], await AccountRows.BalancesByOwnerDocumentAsync(database.ConnectionString, LiteralCpf, cancellationToken));
+        await AccountInvariants.AssertSingleEmptyAccountAsync(database.ConnectionString, LiteralCpf, cancellationToken);
     }
 
     [Fact]
@@ -52,9 +50,9 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         await using var factory = CreateFactory(clock);
         using var client = factory.CreateClient();
 
-        using var first = await PostAsync(client, new { ownerName = TestOwnerName.Next(), ownerDocument = TestCpf.Next() });
+        using var first = await AccountsApi.PostAsync(client, new { ownerName = TestOwnerName.Next(), ownerDocument = TestCpf.Next() });
         clock.Advance(TimeSpan.FromMilliseconds(1));
-        using var second = await PostAsync(client, new { ownerName = TestOwnerName.Next(), ownerDocument = TestCpf.Next() });
+        using var second = await AccountsApi.PostAsync(client, new { ownerName = TestOwnerName.Next(), ownerDocument = TestCpf.Next() });
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Created, second.StatusCode);
@@ -74,7 +72,7 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         using var client = factory.CreateClient();
         var suppliedId = Guid.NewGuid().ToString();
 
-        using var response = await PostAsync(client, new
+        using var response = await AccountsApi.PostAsync(client, new
         {
             ownerName = TestOwnerName.Next(),
             ownerDocument = TestCpf.Next(),
@@ -98,7 +96,7 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         await using var factory = CreateFactory(new FakeTimeProvider(FixedInstant));
         using var client = factory.CreateClient();
 
-        using var response = await PostAsync(client, new { ownerName = "  João Conceição  ", ownerDocument = TestCpf.Next() });
+        using var response = await AccountsApi.PostAsync(client, new { ownerName = "  João Conceição  ", ownerDocument = TestCpf.Next() });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal("João Conceição", (await ReadBodyAsync(response)).GetProperty("ownerName").GetString());
@@ -113,7 +111,7 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         var name = TestOwnerName.Next().PadRight(200, 'x');
         Assert.Equal(200, name.Length);
 
-        using var response = await PostAsync(client, new { ownerName = name, ownerDocument = TestCpf.Next() });
+        using var response = await AccountsApi.PostAsync(client, new { ownerName = name, ownerDocument = TestCpf.Next() });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(name, (await ReadBodyAsync(response)).GetProperty("ownerName").GetString());
@@ -127,7 +125,7 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
         await using var factory = CreateFactory(new FakeTimeProvider(instant));
         using var client = factory.CreateClient();
 
-        using var response = await PostAsync(client, new { ownerName = TestOwnerName.Next(), ownerDocument = TestCpf.Next() });
+        using var response = await AccountsApi.PostAsync(client, new { ownerName = TestOwnerName.Next(), ownerDocument = TestCpf.Next() });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal("2026-12-07T15:00:00.123Z", (await ReadBodyAsync(response)).GetProperty("createdAt").GetString());
@@ -135,12 +133,6 @@ public class CreateAccountTests(PostgreSqlContainerFixture database)
 
     private WalletApiFactory CreateFactory(TimeProvider timeProvider) =>
         WalletApiFactory.WithConnectionString(database.ConnectionString).WithTimeProvider(timeProvider);
-
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, object payload)
-    {
-        using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, AccountsContract.JsonMediaType);
-        return await client.PostAsync(AccountsContract.AccountsPath, content, TestContext.Current.CancellationToken);
-    }
 
     private static async Task<JsonElement> ReadBodyAsync(HttpResponseMessage response)
     {

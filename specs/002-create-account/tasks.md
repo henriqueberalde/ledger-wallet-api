@@ -426,13 +426,13 @@ reference. Both are behind `ApiDocumentation:Enabled` (research R15–R17).
 
 **Closing task 2 of 2: refactor duplication (separate commit; Principle VII; no behaviour change; build and tests green before and after)**
 
-- [ ] T041 [P] [IMPL] (implementer) Refactor duplicated code under `src/`. Candidates:
+- [X] T041 [P] [IMPL] (implementer) Refactor duplicated code under `src/`. Candidates:
   - the exception → problem mapping in `src/Wallet.Api/Errors/ProblemDetailsExceptionHandler.cs` and the GET non-GUID path in `src/Wallet.Api/Accounts/AccountEndpoints.cs` (both must go through `WalletProblemDetails`);
   - the repeated problem metadata in `AccountEndpoints.cs`;
   - `TryCreate`/`Parse` symmetry in `src/Wallet.Domain/Accounts/Cpf.cs` and `OwnerName.cs`.
 
   Files: `src/**/*.cs`, excluding `Migrations/`. Depends on T039 and T040.
-- [ ] T042 [P] [TEST] (test-writer) Refactor duplicated code under `tests/`. Candidates:
+- [X] T042 [P] [TEST] (test-writer) Refactor duplicated code under `tests/`. Candidates:
   - (from the Group 5 review) the `PostAsync` helper repeated in GetAccountTests, AccountLoggingTests and other files; the "500 without internals" assertion block repeated in InternalErrorTests (POST and GET cases).
   - repeated POST/GET helpers and factory/client creation in `tests/Wallet.Api.IntegrationTests/Accounts/*.cs`, `Errors/*.cs` and `OpenApi/*.cs`;
   - repeated "nothing written" assertions;

@@ -13,10 +13,6 @@ public class ApiDocumentationAvailabilityTests(PostgreSqlContainerFixture databa
     private const string EnabledKey = "ApiDocumentation:Enabled";
     private const string DevelopmentEnvironment = "Development";
 
-    // ObjectName reported by the ObjectDisposedException that a disposed DI container throws
-    // (see DatabaseConfigurationTests).
-    private const string DisposedContainerObjectName = "IServiceProvider";
-
     [Fact]
     [Trait("Requirement", "FR-020")]
     public async Task Openapi_document_is_served_as_json_in_development()
@@ -73,33 +69,20 @@ public class ApiDocumentationAvailabilityTests(PostgreSqlContainerFixture databa
 
         var exception = Record.Exception(() => factory.CreateClient());
 
-        // Same start-up race as DatabaseConfigurationTests: the failure may surface as the original
-        // exception or as the disposed container, and both mean the app refused to start. A configuration
+        // Same start-up race as DatabaseConfigurationTests (see StartupFailure): the failure may surface as the
+        // original exception or as the disposed container, and both mean the app refused to start. A configuration
         // exception only counts when it names the offending key, so unrelated start-up failures fail the test.
         var refusedToStart = exception switch
         {
-            ObjectDisposedException { ObjectName: DisposedContainerObjectName } => true,
-            OptionsValidationException => MentionsKey(exception),
-            not null when exception.GetType() == typeof(InvalidOperationException) => MentionsKey(exception),
+            not null when StartupFailure.IsDisposedContainer(exception) => true,
+            OptionsValidationException => StartupFailure.MentionsKey(exception, EnabledKey),
+            not null when exception.GetType() == typeof(InvalidOperationException) => StartupFailure.MentionsKey(exception, EnabledKey),
             _ => false,
         };
 
         Assert.True(
             refusedToStart,
             $"Expected a start-up failure naming {EnabledKey} but got: {exception?.GetType().FullName ?? "no exception"}: {exception?.Message}");
-    }
-
-    private static bool MentionsKey(Exception exception)
-    {
-        for (var current = exception; current is not null; current = current.InnerException)
-        {
-            if (current.Message.Contains(EnabledKey, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     [Theory]

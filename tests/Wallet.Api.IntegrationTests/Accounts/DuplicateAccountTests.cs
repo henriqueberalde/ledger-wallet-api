@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Wallet.Api.IntegrationTests.Support;
 
@@ -20,15 +19,14 @@ public class DuplicateAccountTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var first = await PostAsync(client, nameA, cpf);
-        using var second = await PostAsync(client, nameB, cpf);
+        using var first = await AccountsApi.PostAsync(client, nameA, cpf);
+        using var second = await AccountsApi.PostAsync(client, nameB, cpf);
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         await ProblemDetailsAssert.AssertAsync(second, HttpStatusCode.Conflict, AccountsContract.AccountAlreadyExists);
-        Assert.Equal(1, await AccountRows.CountByOwnerDocumentAsync(database.ConnectionString, cpf, cancellationToken));
+        await AccountInvariants.AssertSingleEmptyAccountAsync(database.ConnectionString, cpf, cancellationToken);
         Assert.Equal(1, await AccountRows.CountByOwnerNameAsync(database.ConnectionString, nameA, cancellationToken));
         Assert.Equal(0, await AccountRows.CountByOwnerNameAsync(database.ConnectionString, nameB, cancellationToken));
-        Assert.Equal(["0.0000"], await AccountRows.BalancesByOwnerDocumentAsync(database.ConnectionString, cpf, cancellationToken));
     }
 
     [Fact]
@@ -42,13 +40,13 @@ public class DuplicateAccountTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var first = await PostAsync(client, nameA, cpf);
+        using var first = await AccountsApi.PostAsync(client, nameA, cpf);
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         using var created = JsonDocument.Parse(await first.Content.ReadAsStringAsync(cancellationToken));
         var id = created.RootElement.GetProperty("id").GetString()!;
 
         var nameB = TestOwnerName.Next();
-        using var second = await PostAsync(client, nameB, cpf);
+        using var second = await AccountsApi.PostAsync(client, nameB, cpf);
 
         await ProblemDetailsAssert.AssertAsync(second, HttpStatusCode.Conflict, AccountsContract.AccountAlreadyExists);
         var raw = await second.Content.ReadAsStringAsync(cancellationToken);
@@ -56,12 +54,5 @@ public class DuplicateAccountTests(PostgreSqlContainerFixture database)
         Assert.DoesNotContain(nameA, raw, StringComparison.Ordinal);
         Assert.DoesNotContain(cpf, raw, StringComparison.Ordinal);
         Assert.DoesNotContain(nameB, raw, StringComparison.Ordinal);
-    }
-
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string ownerName, string ownerDocument)
-    {
-        var payload = JsonSerializer.Serialize(new { ownerName, ownerDocument });
-        using var content = new StringContent(payload, Encoding.UTF8, AccountsContract.JsonMediaType);
-        return await client.PostAsync(AccountsContract.AccountsPath, content, TestContext.Current.CancellationToken);
     }
 }

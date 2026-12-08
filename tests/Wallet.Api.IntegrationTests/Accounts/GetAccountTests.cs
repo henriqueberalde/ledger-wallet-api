@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Wallet.Api.IntegrationTests.Support;
@@ -19,7 +18,7 @@ public class GetAccountTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString);
         using var client = factory.CreateClient();
 
-        using var created = await PostAsync(client, TestOwnerName.Next(), TestCpf.Next());
+        using var created = await AccountsApi.PostAsync(client, TestOwnerName.Next(), TestCpf.Next());
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var createdRaw = await created.Content.ReadAsStringAsync(cancellationToken);
@@ -98,12 +97,5 @@ public class GetAccountTests(PostgreSqlContainerFixture database)
         Assert.Contains(logs.Entries, e =>
             e.Level >= LogLevel.Error
             && (e.ExceptionText?.Contains("System.InvalidOperationException: A stored account row violates a domain rule.", StringComparison.Ordinal) ?? false));
-    }
-
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string ownerName, string ownerDocument)
-    {
-        var payload = JsonSerializer.Serialize(new { ownerName, ownerDocument });
-        using var content = new StringContent(payload, Encoding.UTF8, AccountsContract.JsonMediaType);
-        return await client.PostAsync(AccountsContract.AccountsPath, content, TestContext.Current.CancellationToken);
     }
 }

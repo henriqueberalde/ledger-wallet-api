@@ -1,6 +1,4 @@
 using System.Net;
-using System.Text;
-using System.Text.Json;
 using Wallet.Api.IntegrationTests.Support;
 
 namespace Wallet.Api.IntegrationTests.Accounts;
@@ -45,8 +43,7 @@ public class ConcurrentCreateAccountTests(PostgreSqlContainerFixture database)
                 responses.ForEach(r => r.Dispose());
             }
 
-            Assert.Equal(1, await AccountRows.CountByOwnerDocumentAsync(database.ConnectionString, cpf, cancellationToken));
-            Assert.Equal(["0.0000"], await AccountRows.BalancesByOwnerDocumentAsync(database.ConnectionString, cpf, cancellationToken));
+            await AccountInvariants.AssertSingleEmptyAccountAsync(database.ConnectionString, cpf, cancellationToken);
             await AccountInvariants.AssertHoldAsync(database.ConnectionString, cancellationToken);
         }
     }
@@ -75,8 +72,7 @@ public class ConcurrentCreateAccountTests(PostgreSqlContainerFixture database)
 
         foreach (var (_, cpf) in requests)
         {
-            Assert.Equal(1, await AccountRows.CountByOwnerDocumentAsync(database.ConnectionString, cpf, cancellationToken));
-            Assert.Equal(["0.0000"], await AccountRows.BalancesByOwnerDocumentAsync(database.ConnectionString, cpf, cancellationToken));
+            await AccountInvariants.AssertSingleEmptyAccountAsync(database.ConnectionString, cpf, cancellationToken);
         }
 
         await AccountInvariants.AssertHoldAsync(database.ConnectionString, cancellationToken);
@@ -92,9 +88,7 @@ public class ConcurrentCreateAccountTests(PostgreSqlContainerFixture database)
             .Select(request => Task.Run(async () =>
             {
                 await gate.Task;
-                var payload = JsonSerializer.Serialize(new { ownerName = request.OwnerName, ownerDocument = request.OwnerDocument });
-                using var content = new StringContent(payload, Encoding.UTF8, AccountsContract.JsonMediaType);
-                return await client.PostAsync(AccountsContract.AccountsPath, content, TestContext.Current.CancellationToken);
+                return await AccountsApi.PostAsync(client, request.OwnerName, request.OwnerDocument);
             }))
             .ToList();
 

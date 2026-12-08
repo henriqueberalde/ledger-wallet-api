@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Wallet.Api.IntegrationTests.Support;
@@ -17,7 +16,7 @@ public class AccountLoggingTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString).WithLoggerProvider(logs);
         using var client = factory.CreateClient();
 
-        using var response = await PostAsync(client, TestOwnerName.Next(), cpf);
+        using var response = await AccountsApi.PostAsync(client, TestOwnerName.Next(), cpf);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
@@ -36,7 +35,7 @@ public class AccountLoggingTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString).WithLoggerProvider(logs);
         using var client = factory.CreateClient();
 
-        using var response = await PostAsync(client, TestOwnerName.NextTooLong(), cpf);
+        using var response = await AccountsApi.PostAsync(client, TestOwnerName.NextTooLong(), cpf);
 
         await ProblemDetailsAssert.AssertAsync(
             response, HttpStatusCode.BadRequest, AccountsContract.ValidationError, [AccountsContract.OwnerNameField]);
@@ -52,8 +51,8 @@ public class AccountLoggingTests(PostgreSqlContainerFixture database)
         await using var factory = WalletApiFactory.WithConnectionString(database.ConnectionString).WithLoggerProvider(logs);
         using var client = factory.CreateClient();
 
-        using var first = await PostAsync(client, TestOwnerName.Next(), cpf);
-        using var second = await PostAsync(client, TestOwnerName.Next(), cpf);
+        using var first = await AccountsApi.PostAsync(client, TestOwnerName.Next(), cpf);
+        using var second = await AccountsApi.PostAsync(client, TestOwnerName.Next(), cpf);
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         await ProblemDetailsAssert.AssertAsync(second, HttpStatusCode.Conflict, AccountsContract.AccountAlreadyExists);
@@ -66,12 +65,5 @@ public class AccountLoggingTests(PostgreSqlContainerFixture database)
             e.Level >= LogLevel.Error
             && (e.Category == "Wallet.Api.Errors.ProblemDetailsExceptionHandler"
                 || e.Category == "Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware"));
-    }
-
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string ownerName, string ownerDocument)
-    {
-        var payload = JsonSerializer.Serialize(new { ownerName, ownerDocument });
-        using var content = new StringContent(payload, Encoding.UTF8, AccountsContract.JsonMediaType);
-        return await client.PostAsync(AccountsContract.AccountsPath, content, TestContext.Current.CancellationToken);
     }
 }

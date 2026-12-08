@@ -33,10 +33,7 @@ public class ReadinessTests(PostgreSqlContainerFixture database)
         using var response = await client.GetAsync(HealthContract.ReadinessPath, TestContext.Current.CancellationToken);
 
         var body = await HealthResponseAssert.PlainTextAsync(response, HttpStatusCode.ServiceUnavailable, HealthContract.UnhealthyBody);
-        foreach (var fragment in ForbiddenBodyFragments)
-        {
-            Assert.DoesNotContain(fragment, body, StringComparison.Ordinal);
-        }
+        LeakAssert.DoesNotContainAny(body, ForbiddenBodyFragments);
     }
 
     [Fact]
