@@ -26,6 +26,24 @@ public static class AccountRows
             prefix,
             cancellationToken);
 
+    /// <summary>Balances of the rows with this owner document, formatted with the invariant culture (scale preserved).</summary>
+    public static async Task<IReadOnlyList<string>> BalancesByOwnerDocumentAsync(string connectionString, string ownerDocument, CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("SELECT balance FROM accounts WHERE owner_document = @value", connection);
+        command.Parameters.AddWithValue("value", ownerDocument);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        var balances = new List<string>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            balances.Add(reader.GetDecimal(0).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        return balances;
+    }
+
     public static async Task<IReadOnlyList<string>> DuplicateOwnerDocumentsAsync(string connectionString, CancellationToken cancellationToken)
     {
         await using var connection = new NpgsqlConnection(connectionString);

@@ -182,7 +182,7 @@ infrastructure.
 
 ### Tests for User Story 1 (test-writer)
 
-- [ ] T017 [US1] [TEST] (test-writer) Support, with no assertions of its own:
+- [X] T017 [US1] [TEST] (test-writer) Support, with no assertions of its own:
   - `tests/Wallet.Api.IntegrationTests/Wallet.Api.IntegrationTests.csproj`: add `PackageReference` `Microsoft.Extensions.TimeProvider.Testing`.
   - `Support/AccountsContract.cs`: literal route `/api/v1/accounts`; codes `VALIDATION_ERROR`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_ALREADY_EXISTS`, `UNSUPPORTED_MEDIA_TYPE`, `INTERNAL_ERROR`; field keys `ownerName`, `ownerDocument`, `body`; media types `application/json` and `application/problem+json`. Never reference production constants.
   - `Support/ProblemDetailsAssert.cs`: asserts status, `application/problem+json`, `code`, a non-empty `traceId` and `status`; optionally the exact set of `errors` keys. Returns the parsed body.
@@ -193,7 +193,7 @@ infrastructure.
     - override extra configuration keys.
 
   Depends on T016. Serves Principle III and FR-012.
-- [ ] T018 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/CreateAccountTests.cs`:
+- [X] T018 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/CreateAccountTests.cs`:
   - (a) US1-AS1 / FR-001 / FR-009 / FR-014 / FR-015 / FR-021, with `FakeTimeProvider` at `2026-12-07T15:00:00Z`: POST `{"ownerName":"Maria Silva","ownerDocument":"52998224725"}` (**the only use of this literal CPF**) → 201. `Location` = `/api/v1/accounts/{id}`. Body: `id` is a version-7 GUID; `ownerName` `Maria Silva`; `ownerDocument` `52998224725`; the raw JSON text of `balance` is exactly `0.0000`; `createdAt` is exactly `2026-12-07T15:00:00.000Z`; there is no `status` or `updatedAt` member. The database has exactly 1 row for that CPF, with balance 0.0000.
   - (b) US1-AS2 / FR-002: create two accounts with fresh CPFs, advancing the fake clock 1 ms in between; the ids differ, and the second sorts after the first (lowercase canonical strings, ordinal).
   - (c) Edge-Case-UnknownFields: extra `"balance": 100`, `"id": "<some guid>"` and `"createdAt": "2000-01-01T00:00:00Z"` → 201 with balance `0.0000`, a server id different from the supplied one, and `createdAt` from the fake clock.
@@ -201,7 +201,7 @@ infrastructure.
   - (e) FR-021: with the fake clock at `2026-12-07T15:00:00.1234567Z`, `createdAt` is `2026-12-07T15:00:00.123Z`.
 
   Expected **red** (404). Depends on T017.
-- [ ] T019 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/CreateAccountValidationTests.cs` (FR-006, FR-012, FR-018, FR-019, SC-004). Every case asserts the problem through `ProblemDetailsAssert` and that **nothing was written for the test's own markers** (research R2: `CountByOwnerDocumentAsync(freshCpf) == 0` and/or `CountByOwnerNameAsync(name) == 0` for a `Next()` name, or `CountByOwnerNamePrefixAsync(marker) == 0` only for a `NextTooLong()` marker).
+- [X] T019 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/CreateAccountValidationTests.cs` (FR-006, FR-012, FR-018, FR-019, SC-004). Every case asserts the problem through `ProblemDetailsAssert` and that **nothing was written for the test's own markers** (research R2: `CountByOwnerDocumentAsync(freshCpf) == 0` and/or `CountByOwnerNameAsync(name) == 0` for a `Next()` name, or `CountByOwnerNamePrefixAsync(marker) == 0` only for a `NextTooLong()` marker).
 
   **400 `VALIDATION_ERROR`, each with the exact `errors` key set:**
   - US1-AS3: name `""`, `"   "`, missing, or 201 characters (fresh `NextTooLong`), each with a fresh valid CPF → key `ownerName` only.
@@ -220,8 +220,8 @@ infrastructure.
   **Production host**, `WalletApiFactory` with environment `Production`, proving `ThrowOnBadRequest` is set explicitly (research R9): invalid JSON → 400 `VALIDATION_ERROR` key `body`; `text/plain` → 415 `UNSUPPORTED_MEDIA_TYPE`.
 
   Expected **red** (404). Depends on T017.
-- [ ] T020 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Errors/InternalErrorTests.cs` (FR-013, Edge-Case-DatabaseUnavailable). With `UnreachableDatabase.ConnectionString`, POST a valid fresh account → 500 with `INTERNAL_ERROR`, `traceId` present, no `detail` and no `errors`. The raw body contains none of `db.invalid`, `Host=`, `Npgsql`, `Exception`, `SELECT`, `INSERT` or `at Wallet.` (a stack frame). Expected **red** (404). Depends on T017.
-- [ ] T021 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/AccountLoggingTests.cs` (FR-016), using `CapturingLoggerProvider`:
+- [X] T020 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Errors/InternalErrorTests.cs` (FR-013, Edge-Case-DatabaseUnavailable). With `UnreachableDatabase.ConnectionString`, POST a valid fresh account → 500 with `INTERNAL_ERROR`, `traceId` present, no `detail` and no `errors`. The raw body contains none of `db.invalid`, `Host=`, `Npgsql`, `Exception`, `SELECT`, `INSERT` or `at Wallet.` (a stack frame). Expected **red** (404). Depends on T017.
+- [X] T021 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/AccountLoggingTests.cs` (FR-016), using `CapturingLoggerProvider`:
   - (a) a successful create with a fresh CPF leaves at least one Information entry whose message contains the new account id, and **no** captured entry contains the CPF in its message, state values or exception text;
   - (b) a 400 with a fresh valid CPF and an invalid name leaves no entry containing the CPF.
 
@@ -229,7 +229,7 @@ infrastructure.
 
 ### Implementation for User Story 1 (implementer)
 
-- [ ] T022 [US1] [IMPL] (implementer) Application layer:
+- [X] T022 [US1] [IMPL] (implementer) Application layer:
   - `src/Wallet.Application/Wallet.Application.csproj`: add `PackageReference`s `Microsoft.Extensions.DependencyInjection.Abstractions` and `Microsoft.Extensions.Logging.Abstractions`.
   - `src/Wallet.Application/Accounts/IAccountRepository.cs` (`AddAsync` only for now).
   - `src/Wallet.Application/Accounts/CreateAccountCommand.cs` and `src/Wallet.Application/Accounts/AccountDetails.cs` (with `From(Account)`).
@@ -237,13 +237,13 @@ infrastructure.
   - `src/Wallet.Application/ApplicationServiceCollectionExtensions.cs`: `AddApplication()` registers the handler (scoped) and `TryAddSingleton(TimeProvider.System)`.
 
   Depends on T018–T021 being red. Serves FR-001, FR-002, FR-016, Principle VI and research R11/R13.
-- [ ] T023 [US1] [IMPL] (implementer) Create `src/Wallet.Infrastructure/Persistence/AccountRepository.cs` (`AddAsync` = `Add` + `SaveChangesAsync`; no pre-check, no raw SQL) and register `IAccountRepository` → `AccountRepository` (scoped) in `src/Wallet.Infrastructure/InfrastructureServiceCollectionExtensions.cs`. Never enable sensitive-data logging, and never add `Include Error Detail` (research R13). Depends on T022. Serves FR-001 and FR-016.
-- [ ] T024 [P] [US1] [IMPL] (implementer) JSON converters:
+- [X] T023 [US1] [IMPL] (implementer) Create `src/Wallet.Infrastructure/Persistence/AccountRepository.cs` (`AddAsync` = `Add` + `SaveChangesAsync`; no pre-check, no raw SQL) and register `IAccountRepository` → `AccountRepository` (scoped) in `src/Wallet.Infrastructure/InfrastructureServiceCollectionExtensions.cs`. Never enable sensitive-data logging, and never add `Include Error Detail` (research R13). Depends on T022. Serves FR-001 and FR-016.
+- [X] T024 [P] [US1] [IMPL] (implementer) JSON converters:
   - `src/Wallet.Api/Json/MoneyJsonConverter.cs` (`JsonConverter<decimal>`): write a JSON number with exactly 4 fraction digits, using invariant culture and never `double`; throw `InvalidOperationException` when the value has more than 4 decimal places, without rounding; read with `GetDecimal()`.
   - `src/Wallet.Api/Json/UtcTimestampJsonConverter.cs` (`JsonConverter<DateTimeOffset>`): write `yyyy-MM-ddTHH:mm:ss.fffZ` from the UTC instant, invariant culture, exactly 3 fractional digits.
 
   Depends on T018 being red. Serves FR-014, FR-021, Principle I/V and research R10.
-- [ ] T025 [P] [US1] [IMPL] (implementer) Error infrastructure, exactly per `contracts/error-responses.md`:
+- [X] T025 [P] [US1] [IMPL] (implementer) Error infrastructure, exactly per `contracts/error-responses.md`:
   - `src/Wallet.Api/Errors/ErrorCodes.cs`, including `UNSUPPORTED_MEDIA_TYPE`.
   - `src/Wallet.Api/Errors/WalletProblemDetails.cs`: `Validation`, `AccountNotFound`, `AccountAlreadyExists`, `UnsupportedMediaType` and `InternalError`, with fixed titles and details.
   - `src/Wallet.Api/Errors/ProblemDetailsExceptionHandler.cs` (`IExceptionHandler`):
@@ -255,7 +255,7 @@ infrastructure.
     The handler writes through `IProblemDetailsService`.
 
   Depends on T019 and T020 being red. Serves FR-006, FR-012, FR-013, FR-019 and research R8/R9.
-- [ ] T026 [US1] [IMPL] (implementer) HTTP contract types and wiring:
+- [X] T026 [US1] [IMPL] (implementer) HTTP contract types and wiring:
   - `src/Wallet.Api/Accounts/CreateAccountRequest.cs` (`[Required] string?` properties, `ToCommand()`; **no** `AddValidation()`) and `src/Wallet.Api/Accounts/AccountResponse.cs` (`[Required]` on all five properties, `From(AccountDetails)`), per data-model.md "HTTP contract types".
   - `src/Wallet.Api/ApiServiceCollectionExtensions.cs`, `AddWalletApi()`:
     - `ConfigureHttpJsonOptions` with both converters and `NumberHandling = JsonNumberHandling.Strict`;

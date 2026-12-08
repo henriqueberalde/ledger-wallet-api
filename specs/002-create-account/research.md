@@ -239,7 +239,8 @@ to 415, and D3 changed to OpenAPI and Scalar in this feature.
 
   | Request | Exception | `StatusCode` | Inner exception |
   |---|---|---|---|
-  | body present, `Content-Type` not JSON (`text/plain`, or absent) | `BadHttpRequestException` (`UnexpectedJsonContentType`) | 415 | none |
+  | body present, `Content-Type` absent | `BadHttpRequestException` (`UnexpectedJsonContentType`) | 415 | none |
+  | body present, `Content-Type` not JSON (e.g. `text/plain`) | none: routing's `AcceptsMatcherPolicy` selects a built-in 415 endpoint (the endpoint accepts only `application/json`) before the handler or `RequestDelegateFactory` runs | 415 | none |
   | invalid JSON, wrong JSON type for a property, non-object body | `BadHttpRequestException` (`InvalidJsonRequestBody`) | 400 | the `JsonException` |
   | body `null`, or empty with a JSON `Content-Type` | `BadHttpRequestException` (`ImplicitBodyNotProvided`) | 400 | none |
 
@@ -255,6 +256,21 @@ to 415, and D3 changed to OpenAPI and Scalar in this feature.
   their empty bodies. The spec defines no code for them.
 - **Alternatives considered**: Result objects instead of domain exceptions (the brief's layout
   names "domain exceptions"). Endpoint filters per endpoint (every later endpoint would repeat them).
+
+- **Correction found while implementing (Group 3)**: for a non-JSON `Content-Type` such as `text/plain`, .NET 10
+  does not throw: routing's `AcceptsMatcherPolicy` picks a built-in 415 endpoint with an empty body before
+  `RequestDelegateFactory` runs (a missing `Content-Type` passes that policy and reaches the factory, which
+  throws), so the exception handler never runs. The Api
+  therefore also registers `UseStatusCodePages` with `UnsupportedMediaTypeStatusCodeWriter`, which writes the
+  same 415 `UNSUPPORTED_MEDIA_TYPE` problem **only** for status 415; every other empty response keeps its empty
+  body (contracts: "Not covered"). The exception-handler path still covers the missing-`Content-Type` case.
+
+- **Other `BadHttpRequestException` statuses (decided by the main session after the Group 3 review)**: the
+  handler maps only `StatusCode == 400` (→ 400 `VALIDATION_ERROR`, key `body`) and `415` (→ 415
+  `UNSUPPORTED_MEDIA_TYPE`). Any other status Kestrel raises (413 body too large, 408 slow body, 431 headers
+  too large) is left unhandled so the response keeps its real status with an empty body, like an unmatched
+  route (contracts: "Not covered"). Rejected: turning them into 400 (blames the JSON shape, wrong status)
+  or 500 (it is a client error). No test: TestServer does not enforce Kestrel's limits.
 
 ## R10. JSON shape of money and timestamps
 
