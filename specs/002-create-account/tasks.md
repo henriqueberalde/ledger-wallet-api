@@ -135,14 +135,14 @@ fixture applies (research R3–R5).
 
 ### Tests (test-writer)
 
-- [ ] T013 [TEST] (test-writer) Harness, with no assertions of its own:
+- [X] T013 [TEST] (test-writer) Harness, with no assertions of its own:
   - `tests/Wallet.Api.IntegrationTests/Support/PostgreSqlContainerFixture.cs`: after `StartAsync`, build a `WalletDbContext` with `UseNpgsql(ConnectionString)` and `await Database.MigrateAsync()` (research R3). Every instance migrates, including the dedicated one in `ReadinessTests`.
   - `tests/Wallet.Api.IntegrationTests/Support/TestCpf.cs`: `Next()` returns a fresh valid CPF from a process-wide `Interlocked` counter. It computes the check digits itself (independent of production `Cpf`) and skips repeated-digit values and `52998224725`. `NextWithWrongCheckDigit()` returns a fresh 11-digit value with a wrong second check digit.
   - `tests/Wallet.Api.IntegrationTests/Support/TestOwnerName.cs`: `Next()` returns a fresh name of at most 200 characters (fixed prefix + counter); `NextTooLong()` returns a fresh 201-character name that starts with a unique marker.
-  - `tests/Wallet.Api.IntegrationTests/Support/AccountRows.cs`: parameterised Npgsql queries `CountByOwnerDocumentAsync`, `CountByOwnerNamePrefixAsync`, `DuplicateOwnerDocumentsAsync` (owner documents with more than one row) and `NegativeBalanceCountAsync` (plan Complexity Tracking #1).
+  - `tests/Wallet.Api.IntegrationTests/Support/AccountRows.cs`: parameterised Npgsql queries `CountByOwnerDocumentAsync`, `CountByOwnerNameAsync` (exact, for `TestOwnerName.Next()` names), `CountByOwnerNamePrefixAsync` (only for the `NextTooLong()` marker), `DuplicateOwnerDocumentsAsync` (owner documents with more than one row) and `NegativeBalanceCountAsync` (plan Complexity Tracking #1).
 
   Depends on T012. Serves Principle III and research R2/R3.
-- [ ] T014 [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Persistence/AccountSchemaTests.cs` (trait `BR-06`, `BR-03`, `FR-008`, Principle I), against the shared migrated container:
+- [X] T014 [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Persistence/AccountSchemaTests.cs` (trait `BR-06`, `BR-03`, `FR-008`, Principle I), against the shared migrated container:
   - (a) Columns, from `information_schema.columns`, quoted from data-model.md: `id uuid NOT NULL`; `owner_name varchar(200) NOT NULL`; `owner_document char(11) NOT NULL`; `balance numeric(19,4) NOT NULL DEFAULT 0`; `created_at timestamptz NOT NULL`; `updated_at timestamptz NOT NULL`. No other columns.
   - (b) Unique index `ux_accounts_owner_document` on `(owner_document)`, and primary key `pk_accounts`.
   - (c) Check constraints `ck_accounts_balance_non_negative`, `ck_accounts_owner_document_digits` and `ck_accounts_owner_name_not_blank` exist.
@@ -153,14 +153,14 @@ fixture applies (research R3–R5).
 
 ### Implementation (implementer)
 
-- [ ] T015 [IMPL] (implementer) EF Core mapping and design-time support:
+- [X] T015 [IMPL] (implementer) EF Core mapping and design-time support:
   - `src/Wallet.Infrastructure/Persistence/Configurations/AccountConfiguration.cs` (`IEntityTypeConfiguration<Account>`, constants `TableName = "accounts"` and `OwnerDocumentUniqueIndexName = "ux_accounts_owner_document"`). Map exactly data-model.md "Persistence": table `accounts`; key `pk_accounts`; `id` `ValueGeneratedNever`; `owner_name` `varchar(200)` with a conversion through `OwnerName.Value` / `OwnerName.Parse`; `owner_document` `char(11)` fixed-length with a conversion through `Cpf.Value` / `Cpf.Parse`; `balance` `numeric(19,4)` with default `0`; `created_at`/`updated_at` `timestamptz`; the unique index; check constraints `ck_accounts_balance_non_negative` (`balance >= 0`), `ck_accounts_owner_document_digits` (`owner_document ~ '^[0-9]{11}$'`) and `ck_accounts_owner_name_not_blank` (`btrim(owner_name) <> ''`).
   - `src/Wallet.Infrastructure/Persistence/WalletDbContext.cs`: add `DbSet<Account> Accounts` and `OnModelCreating` with `ApplyConfigurationsFromAssembly`.
   - `src/Wallet.Infrastructure/Persistence/WalletDesignTimeDbContextFactory.cs`: `UseNpgsql()` with no connection string.
   - `src/Wallet.Api/Wallet.Api.csproj`: add `PackageReference` `Microsoft.EntityFrameworkCore.Design` with `PrivateAssets=all`.
 
   Depends on T014 being red. Serves BR-06, Principle I (database constraints) and research R4/R5.
-- [ ] T016 [IMPL] (implementer) Generate the migration. **Do not hand-write or hand-edit it.** From the repository root run `dotnet tool restore`, then `dotnet ef migrations add CreateAccounts --project src/Wallet.Infrastructure --startup-project src/Wallet.Api --output-dir Persistence/Migrations`. This command needs the user's approval (ask rule). If approval is unavailable, stop and report, and the main session runs the same command (plan, workflow deviation 3).
+- [X] T016 [IMPL] (implementer) Generate the migration. **Do not hand-write or hand-edit it.** From the repository root run `dotnet tool restore`, then `dotnet ef migrations add CreateAccounts --project src/Wallet.Infrastructure --startup-project src/Wallet.Api --output-dir Persistence/Migrations`. This command needs the user's approval (ask rule). If approval is unavailable, stop and report, and the main session runs the same command (plan, workflow deviation 3).
   - Output: `src/Wallet.Infrastructure/Persistence/Migrations/<timestamp>_CreateAccounts.cs`, `<timestamp>_CreateAccounts.Designer.cs` and `WalletDbContextModelSnapshot.cs`.
   - Check with `dotnet ef migrations script` that the SQL matches data-model.md. If it does not, fix T015's configuration, delete the three **uncommitted** generated files and generate again. Never use `migrations remove` (denied). After commit the migration is immutable (`guard-migrations.sh`).
   - `dotnet build` is clean (the folder is `generated_code`, so IDE0005 does not report there), and T014 plus the whole suite is green.
@@ -201,7 +201,7 @@ infrastructure.
   - (e) FR-021: with the fake clock at `2026-12-07T15:00:00.1234567Z`, `createdAt` is `2026-12-07T15:00:00.123Z`.
 
   Expected **red** (404). Depends on T017.
-- [ ] T019 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/CreateAccountValidationTests.cs` (FR-006, FR-012, FR-018, FR-019, SC-004). Every case asserts the problem through `ProblemDetailsAssert` and that **nothing was written for the test's own markers** (research R2: `CountByOwnerDocumentAsync(freshCpf) == 0` and/or `CountByOwnerNamePrefixAsync(marker) == 0`).
+- [ ] T019 [P] [US1] [TEST] (test-writer) Create `tests/Wallet.Api.IntegrationTests/Accounts/CreateAccountValidationTests.cs` (FR-006, FR-012, FR-018, FR-019, SC-004). Every case asserts the problem through `ProblemDetailsAssert` and that **nothing was written for the test's own markers** (research R2: `CountByOwnerDocumentAsync(freshCpf) == 0` and/or `CountByOwnerNameAsync(name) == 0` for a `Next()` name, or `CountByOwnerNamePrefixAsync(marker) == 0` only for a `NextTooLong()` marker).
 
   **400 `VALIDATION_ERROR`, each with the exact `errors` key set:**
   - US1-AS3: name `""`, `"   "`, missing, or 201 characters (fresh `NextTooLong`), each with a fresh valid CPF → key `ownerName` only.
@@ -322,6 +322,8 @@ non-GUID id gets 404 `ACCOUNT_NOT_FOUND`.
   - (c) US3-AS3: GET `/api/v1/accounts/abc` → 404 `ACCOUNT_NOT_FOUND`.
 
   Also extend `tests/Wallet.Api.IntegrationTests/Errors/InternalErrorTests.cs`: a GET with `UnreachableDatabase.ConnectionString` → 500 `INTERNAL_ERROR` with no internals (FR-013).
+
+  - (corrupt row, added after the Group 2 review, research R7) insert with raw SQL a row whose `owner_document` is 11 digits with a wrong check digit (passes the database checks), then `GET` it: 500 `INTERNAL_ERROR`, and neither the body nor the captured logs contain that CPF.
 
   Expected **red** (405 or 404 without a problem body). Depends on T029.
 

@@ -57,7 +57,9 @@ to 415, and D3 changed to OpenAPI and Scalar in this feature.
     fresh wrong-check-digit CPF plus a fresh over-long name when both are invalid, and a fresh name
     or CPF embedded in malformed or non-object bodies; a `null` or empty body carries no data an
     account could be built from, so only its response is asserted). The test asserts zero rows whose
-    `owner_document` equals the CPF marker or whose `owner_name` starts with the name marker.
+    `owner_document` equals the CPF marker or whose `owner_name` equals the test's `TestOwnerName.Next()` name
+    (`CountByOwnerNameAsync`, exact match); prefix counting (`CountByOwnerNamePrefixAsync`) is only for the
+    `NextTooLong()` marker, the text up to and including its `-` terminator.
   - "Exactly one account exists" (409 and concurrency): count rows `WHERE owner_document = <fresh CPF>`.
     It must be 1.
   - Global invariants that hold for every row at all times stay global: "no two accounts share a
@@ -188,6 +190,15 @@ to 415, and D3 changed to OpenAPI and Scalar in this feature.
   names that contain any Unicode control character (category `Cc`, e.g. U+0000, tab, newline) with
   `VALIDATION_ERROR` on `ownerName`. PostgreSQL text cannot store U+0000, so without this rule such a
   name would produce a 500 instead of a 400.
+- **Reading stored rows (decided by the main session after the Group 2 review)**: the EF value
+  converters keep rebuilding values with `Parse`, so a stored row that breaks a domain rule is never
+  loaded silently. But such a row is a server-side data fault, not a client error: the converters
+  catch `DomainValidationException` and throw `InvalidOperationException` ("A stored account row
+  violates a domain rule."), which the error handler maps to 500 INTERNAL_ERROR. The message never
+  contains the stored value (FR-016). The database only checks digits-only and not-blank; the check
+  digits stay in the domain. Rejected: a non-validating rehydration factory (would load bad data
+  and let it flow into money operations); letting `DomainValidationException` escape (a corrupt row
+  would surface as a 400 blaming the client).
 
 ## R8. Validation errors: aggregation and field names
 

@@ -465,7 +465,7 @@ src/Wallet.Api/Documentation/HealthEndpointsDocumentTransformer.cs
   media types literally, like `HealthContract`. Tests never reference production constants.
 - **Isolation (research R2)**: every database-writing test uses `TestCpf.Next()` /
   `TestOwnerName.Next()`. Only the US1 AS1 test uses `52998224725`. No assertion counts the whole
-  table. `AccountRows` offers `CountByOwnerDocumentAsync`, `CountByOwnerNamePrefixAsync`,
+  table. `AccountRows` offers `CountByOwnerDocumentAsync`, `CountByOwnerNameAsync` (exact, for `Next()` names), `CountByOwnerNamePrefixAsync` (only for the `NextTooLong()` marker),
   `DuplicateOwnerDocumentsAsync` and `NegativeBalanceCountAsync`, as parameterised Npgsql queries.
 - **Schema (research R3)**: `PostgreSqlContainerFixture.InitializeAsync` runs `MigrateAsync` after
   start. `AccountSchemaTests` reads `information_schema` / `pg_indexes` / `pg_constraint` and tries

@@ -1,0 +1,63 @@
+using Npgsql;
+
+namespace Wallet.Api.IntegrationTests.Support;
+
+/// <summary>Parameterised row queries against the accounts table. Raw SQL is test-only (plan, Complexity Tracking #1).</summary>
+public static class AccountRows
+{
+    public static async Task<long> CountByOwnerDocumentAsync(string connectionString, string ownerDocument, CancellationToken cancellationToken) =>
+        await ScalarAsync<long>(
+            connectionString,
+            "SELECT count(*) FROM accounts WHERE owner_document = @value",
+            ownerDocument,
+            cancellationToken);
+
+    public static async Task<long> CountByOwnerNameAsync(string connectionString, string ownerName, CancellationToken cancellationToken) =>
+        await ScalarAsync<long>(
+            connectionString,
+            "SELECT count(*) FROM accounts WHERE owner_name = @value",
+            ownerName,
+            cancellationToken);
+
+    public static async Task<long> CountByOwnerNamePrefixAsync(string connectionString, string prefix, CancellationToken cancellationToken) =>
+        await ScalarAsync<long>(
+            connectionString,
+            "SELECT count(*) FROM accounts WHERE starts_with(owner_name, @value)",
+            prefix,
+            cancellationToken);
+
+    public static async Task<IReadOnlyList<string>> DuplicateOwnerDocumentsAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(
+            "SELECT owner_document FROM accounts GROUP BY owner_document HAVING count(*) > 1",
+            connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        var documents = new List<string>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            documents.Add(reader.GetString(0));
+        }
+
+        return documents;
+    }
+
+    public static async Task<long> NegativeBalanceCountAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("SELECT count(*) FROM accounts WHERE balance < 0", connection);
+        return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
+    }
+
+    private static async Task<T> ScalarAsync<T>(string connectionString, string sql, string value, CancellationToken cancellationToken)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("value", value);
+        return (T)(await command.ExecuteScalarAsync(cancellationToken))!;
+    }
+}
